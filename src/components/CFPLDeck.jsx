@@ -6,6 +6,10 @@ import {
   MessageSquare,
   Sparkles,
   Table2,
+  BarChart3,
+  Lock,
+  Zap,
+  Clock,
 } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
 
@@ -13,22 +17,37 @@ const HEADING = 'text-3xl sm:text-4xl font-semibold leading-tight tracking-tight
 const SUBTEXT = 'mt-3 text-base sm:text-lg leading-relaxed text-[#4A4540]';
 const EASE = [0.22, 1, 0.36, 1];
 
-// ── Slide 0: Intro — WhatsApp to Excel ──────────────────────────────────────
-function IntroSlide({ reducedMotion }) {
-  const msgFields = [
-    { label: 'Outlet Name',    value: 'Smart Bazaar' },
-    { label: 'City',           value: 'Gaya'         },
-    { label: 'Total Footfall', value: '230'           },
-    { label: 'Total Trials',   value: '207'           },
-    { label: 'Bill Cut',       value: '83'            },
-    { label: 'Consumer Sale',  value: '₹ 4,700'      },
+// ── Slide 0: Overview — Hook for SVP audience ───────────────────────────────
+function OverviewSlide({ reducedMotion }) {
+  const chain = [
+    {
+      step: '01',
+      icon: <MessageSquare size={18} className="text-white" />,
+      bg: '#075E54',
+      label: 'Field Team on WhatsApp',
+      body: 'Promoters and TAs send Consumer Activation Reports to your WhatsApp group — exactly as they do today. No new app, no change to how your field staff works.',
+    },
+    {
+      step: '02',
+      icon: <Sparkles size={18} className="text-white" />,
+      bg: '#1A8A4A',
+      label: 'Querygen Reads & Processes',
+      body: 'Querygen reads every incoming message in real time, identifies activation reports, extracts all structured data, monitors for anomalies, and stores everything in Google Sheets — 24 hours a day, 7 days a week.',
+    },
+    {
+      step: '03',
+      icon: <BarChart3 size={18} className="text-white" />,
+      bg: '#2563EB',
+      label: 'Live Analytics for Management',
+      body: 'A private analytics app — linked directly to the live Google Sheet — delivers real-time dashboards, city-wise performance views, product trends, and anomaly alerts. Accessible to management at any time, from any device.',
+    },
   ];
 
-  const excelRows = [
-    { outlet: 'Big Bazaar',   city: 'Patna',   footfall: '312', trials: '289', sale: '₹6,200', highlight: false },
-    { outlet: 'DMart',        city: 'Lucknow', footfall: '278', trials: '261', sale: '₹5,100', highlight: false },
-    { outlet: 'Smart Bazaar', city: 'Gaya',    footfall: '230', trials: '207', sale: '₹4,700', highlight: true  },
-    { outlet: 'Annapurna',    city: 'Ranchi',  footfall: '195', trials: '178', sale: '₹3,900', highlight: false },
+  const outcomes = [
+    { icon: <Zap size={13} className="text-[#1A8A4A] shrink-0" />,        val: 'Zero',      label: 'manual data entry' },
+    { icon: <Clock size={13} className="text-[#1A8A4A] shrink-0" />,       val: 'Real-time', label: 'data, not week-old reports' },
+    { icon: <BarChart3 size={13} className="text-[#1A8A4A] shrink-0" />,   val: '24 × 7',   label: 'analytics & field visibility' },
+    { icon: <Lock size={13} className="text-[#1A8A4A] shrink-0" />,        val: 'NDA',       label: 'signed — your data stays yours' },
   ];
 
   return (
@@ -38,118 +57,58 @@ function IntroSlide({ reducedMotion }) {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: EASE }}
       >
-        <h2 className={HEADING}>WhatsApp to Excel Reports</h2>
+        <span className="inline-block text-sm font-semibold uppercase tracking-wider text-[#1A8A4A] bg-[#E2F5EB] px-3.5 py-1.5 rounded-full mb-5">
+          For CFPL Leadership
+        </span>
+        <h2 className={HEADING}>Your field data, automated and analysed.</h2>
+        <p className={SUBTEXT}>
+          Your promoters already send daily activation reports on WhatsApp. Querygen turns those messages into live, structured data and delivers actionable analytics to your management team — with no change to how your field team works.
+        </p>
       </motion.div>
 
-      <div className="mt-8 flex flex-col sm:flex-row items-stretch gap-5">
-
-        {/* Left — WhatsApp message */}
-        <motion.div
-          className="flex-1 rounded-[26px] border border-[#D6CEC2] bg-white shadow-[0_14px_36px_rgba(44,38,30,0.08)] overflow-hidden"
-          initial={{ opacity: 0, x: -18 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.18, duration: 0.55, ease: EASE }}
-        >
-          {/* WA group bar */}
-          <div className="bg-[#075E54] px-5 py-3.5 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-[#25D366] flex items-center justify-center text-sm font-bold text-[#075E54] shrink-0">R</div>
-            <div>
-              <p className="text-sm font-semibold text-white leading-none">Reports – CFPL</p>
-              <p className="text-[10px] text-white/60 mt-0.5">WhatsApp Group · 10 members</p>
-            </div>
-          </div>
-
-          {/* Chat */}
-          <div className="bg-[#ECE5DD] px-4 py-4">
-            <p className="text-[9px] font-semibold text-[#1A8A4A] mb-1.5 ml-0.5">~ Dhiraj Kumar</p>
-            <div className="bg-white rounded-xl rounded-tl-sm shadow-[0_1px_3px_rgba(0,0,0,0.08)] px-4 py-3.5">
-              <p className="text-xs font-bold text-[#1A8A4A] mb-3">Consumer Activation Report</p>
-              <div className="space-y-2">
-                {msgFields.map((f) => (
-                  <div key={f.label} className="flex justify-between gap-4 text-sm">
-                    <span className="text-[#7A7068]">{f.label}</span>
-                    <span className="font-semibold text-[#1F1F1F]">{f.value}</span>
-                  </div>
-                ))}
-              </div>
-              <p className="text-[10px] text-[#9A8E84] text-right mt-3">10:02 AM ✓✓</p>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Arrow */}
-        <motion.div
-          className="flex sm:flex-col items-center justify-center gap-2 shrink-0 py-2"
-          initial={{ opacity: 0, scale: 0.7 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.38, duration: 0.45, ease: EASE }}
-        >
+      <div className="mt-7 flex flex-col sm:flex-row gap-4">
+        {chain.map((item, i) => (
           <motion.div
-            className="text-4xl text-[#1A8A4A] font-bold leading-none select-none"
-            animate={reducedMotion ? { opacity: 1 } : { opacity: [0.5, 1, 0.5] }}
-            transition={reducedMotion ? { duration: 0.01 } : { duration: 2, repeat: Infinity }}
+            key={item.step}
+            className="flex-1 rounded-[20px] border border-[#D9D3CC] bg-white shadow-[0_6px_20px_rgba(44,38,30,0.07)] p-5 flex flex-col gap-3"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: i * 0.15 + 0.15, duration: 0.5, ease: EASE }}
           >
-            →
-          </motion.div>
-          <p className="text-[10px] font-semibold text-[#1A8A4A] uppercase tracking-widest">
-            automatically
-          </p>
-        </motion.div>
-
-        {/* Right — Excel */}
-        <motion.div
-          className="flex-1 rounded-[26px] border border-[#B9DEC9] bg-gradient-to-br from-[#F5FCF8] to-[#EAF7EF] shadow-[0_14px_36px_rgba(26,138,74,0.09)] overflow-hidden"
-          initial={{ opacity: 0, x: 18 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.55, duration: 0.55, ease: EASE }}
-        >
-          {/* Excel header bar */}
-          <div className="bg-[#1D6F42] px-5 py-3.5 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-white/20 flex items-center justify-center shrink-0">
-              <Table2 size={16} className="text-white" />
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-white leading-none">MT Report · Apr 2026</p>
-              <p className="text-[10px] text-white/60 mt-0.5">Consumer Activation · Updated live</p>
-            </div>
-          </div>
-
-          {/* Spreadsheet */}
-          <div className="p-4">
-            <div className="rounded-xl overflow-hidden border border-[#C8E0D2] text-xs">
-              <div className="grid grid-cols-5 bg-[#D9F0E5] text-[#2A5A3F] font-bold uppercase tracking-wider text-[10px]">
-                {['Outlet', 'City', 'Footfall', 'Trials', 'Sale'].map((col, ci) => (
-                  <div key={col} className={`px-3 py-2.5 ${ci < 4 ? 'border-r border-[#C8E0D2]' : ''}`}>{col}</div>
-                ))}
+            <div className="flex items-center gap-3">
+              <div
+                className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+                style={{ backgroundColor: item.bg }}
+              >
+                {item.icon}
               </div>
-              {excelRows.map((row, ri) => (
-                <motion.div
-                  key={ri}
-                  className={`grid grid-cols-5 border-t border-[#D4EBDF] ${
-                    row.highlight
-                      ? 'bg-[#EAF6F0] text-[#1A8A4A] font-semibold'
-                      : 'bg-white/70 text-[#2A2520]'
-                  }`}
-                  animate={row.highlight && !reducedMotion ? { opacity: [0.25, 1, 0.25] } : { opacity: 1 }}
-                  transition={row.highlight && !reducedMotion ? { duration: 2.4, delay: 1.2, repeat: Infinity } : {}}
-                >
-                  <div className="px-3 py-2.5 border-r border-[#D4EBDF]/60">{row.outlet}</div>
-                  <div className="px-3 py-2.5 border-r border-[#D4EBDF]/60">{row.city}</div>
-                  <div className="px-3 py-2.5 border-r border-[#D4EBDF]/60">{row.footfall}</div>
-                  <div className="px-3 py-2.5 border-r border-[#D4EBDF]/60">{row.trials}</div>
-                  <div className="px-3 py-2.5">{row.sale}</div>
-                </motion.div>
-              ))}
+              <span className="text-[10px] font-bold text-[#9A8E84] uppercase tracking-widest">
+                Step {item.step}
+              </span>
             </div>
-
-            <div className="mt-3 flex items-center gap-1.5 text-[11px] text-[#1A8A4A]">
-              <CheckCircle2 size={12} />
-              <span>Row added automatically · 10:02 AM</span>
-            </div>
-          </div>
-        </motion.div>
-
+            <p className="text-sm font-bold text-[#1E1E1E] leading-snug">{item.label}</p>
+            <p className="text-[11px] text-[#6A6058] leading-relaxed">{item.body}</p>
+          </motion.div>
+        ))}
       </div>
+
+      <motion.div
+        className="mt-5 flex flex-wrap gap-2.5"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.65, duration: 0.4 }}
+      >
+        {outcomes.map((o) => (
+          <div
+            key={o.val}
+            className="rounded-xl border border-[#D9D3CC] bg-white px-4 py-2 inline-flex items-center gap-2"
+          >
+            {o.icon}
+            <span className="text-sm font-bold text-[#1A1A1A]">{o.val}</span>
+            <span className="text-sm text-[#7A7068]">{o.label}</span>
+          </div>
+        ))}
+      </motion.div>
     </section>
   );
 }
@@ -691,7 +650,7 @@ function OutputSlide({ reducedMotion }) {
 
 // ── Main deck ────────────────────────────────────────────────────────────────
 const SLIDES = [
-  { id: 'intro',      title: 'WhatsApp to Excel Reports',      Component: IntroSlide       },
+  { id: 'overview',   title: 'Overview',                       Component: OverviewSlide    },
   { id: 'today',      title: 'How your team reports today',    Component: TodayFlowSlide   },
   { id: 'in-group',   title: 'Querygen joins the group',       Component: InTheGroupSlide  },
   { id: 'extraction', title: 'Message → structured row',       Component: ExtractionSlide  },
