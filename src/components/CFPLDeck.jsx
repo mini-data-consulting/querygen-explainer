@@ -65,7 +65,7 @@ function OverviewSlide({ reducedMotion }) {
         transition={{ duration: 0.5, ease: EASE }}
       >
         <span className="inline-block text-sm font-semibold uppercase tracking-wider text-[#1A8A4A] bg-[#E2F5EB] px-3.5 py-1.5 rounded-full mb-5">
-          For CFPL Leadership
+          For Client Leadership
         </span>
         <h2 className={HEADING}>Your field data, automated and analysed.</h2>
         <p className={SUBTEXT}>
@@ -89,12 +89,12 @@ function OverviewSlide({ reducedMotion }) {
               >
                 {item.icon}
               </div>
-              <span className="text-[10px] font-bold text-[#9A8E84] uppercase tracking-widest">
+              <span className="text-xs font-bold text-[#9A8E84] uppercase tracking-widest">
                 Step {item.step}
               </span>
             </div>
             <p className="text-sm font-bold text-[#1E1E1E] leading-snug">{item.label}</p>
-            <p className="text-[11px] text-[#6A6058] leading-relaxed">{item.body}</p>
+            <p className="text-xs text-[#6A6058] leading-relaxed">{item.body}</p>
           </motion.div>
         ))}
       </div>
@@ -254,7 +254,7 @@ function QuerygenFlowSlide({ reducedMotion }) {
       icon: <MessageSquare size={13} />,
       label: 'One-time Setup',
       title: 'WhatsApp Group Connected',
-      body: 'Your company\'s existing WhatsApp number is connected to Querygen. Specific reporting groups (like "Reports – CFPL") are configured once with their workflows. Nothing changes for your field staff.',
+      body: 'Your company\'s existing WhatsApp number is connected to Querygen. Specific reporting groups (like "Reports – Client") are configured once with their workflows. Nothing changes for your field staff.',
     },
     {
       num: 2,
@@ -331,18 +331,18 @@ function QuerygenFlowSlide({ reducedMotion }) {
         >
           <span style={{ color: step.color }}>{step.icon}</span>
         </div>
-        <span className="text-[9px] font-bold uppercase tracking-widest" style={{ color: step.color }}>
+        <span className="text-xs font-bold uppercase tracking-widest" style={{ color: step.color }}>
           {step.isDecision ? 'Classification' : `Step ${step.num}`}
         </span>
-        <span className="text-[9px] text-[#9A8E84]">· {step.label}</span>
+        <span className="text-xs text-[#9A8E84]">· {step.label}</span>
         {step.isDecision && (
-          <span className="ml-auto text-[9px] font-semibold bg-[#FEF3C7] text-[#B45309] px-2 py-0.5 rounded-full">
+          <span className="ml-auto text-xs font-semibold bg-[#FEF3C7] text-[#B45309] px-2 py-0.5 rounded-full">
             Not a report → Ignored
           </span>
         )}
       </div>
       <p className="text-xs font-bold text-[#1E1E1E] mb-1">{step.title}</p>
-      <p className="text-[10px] text-[#6A6058] leading-relaxed">{step.body}</p>
+      <p className="text-xs text-[#6A6058] leading-relaxed">{step.body}</p>
     </motion.div>
   );
 
@@ -355,7 +355,7 @@ function QuerygenFlowSlide({ reducedMotion }) {
     >
       <div className="w-px h-5 bg-[#1A8A4A]/40" />
       {label && (
-        <span className="text-[9px] font-semibold text-[#1A8A4A] bg-[#E2F5EB] px-2 py-0.5 rounded-full">
+        <span className="text-xs font-semibold text-[#1A8A4A] bg-[#E2F5EB] px-2 py-0.5 rounded-full">
           {label}
         </span>
       )}
@@ -412,7 +412,7 @@ function QuerygenFlowSlide({ reducedMotion }) {
             <Clock size={28} className="text-[#1A8A4A] shrink-0" />
             <div>
               <p className="text-sm font-black text-[#1A8A4A]">24 × 7 × 365 — Always on</p>
-              <p className="text-[10px] text-[#4A7060] leading-relaxed mt-0.5">
+              <p className="text-xs text-[#4A7060] leading-relaxed mt-0.5">
                 Every report captured across all cities. All data available the moment management needs it — no waiting for the weekly email.
               </p>
             </div>
@@ -483,10 +483,10 @@ function ExtractionSlide({ reducedMotion }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.15, duration: 0.55, ease: EASE }}
         >
-          <p className="text-[10px] uppercase tracking-widest text-[#9A8E84] mb-2 flex items-center gap-1.5">
-            <MessageSquare size={11} /> WhatsApp message · Reports – CFPL
+          <p className="text-xs uppercase tracking-widest text-[#9A8E84] mb-2 flex items-center gap-1.5">
+            <MessageSquare size={11} /> WhatsApp message · Reports – Client
           </p>
-          <p className="text-[11px] font-bold text-[#1A8A4A] mb-2">Consumer Activation Report</p>
+          <p className="text-xs font-bold text-[#1A8A4A] mb-2">Consumer Activation Report</p>
           <div className="space-y-1">
             {msgLines.map((f, i) => {
               const s = style[f.color];
@@ -498,13 +498,13 @@ function ExtractionSlide({ reducedMotion }) {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.2 + i * 0.04, duration: 0.3, ease: EASE }}
                 >
-                  <span className="text-[9px] text-[#7A7068]">{f.label}</span>
-                  <span className={`text-[9px] font-semibold ${s.val}`}>{f.value}</span>
+                  <span className="text-xs text-[#7A7068]">{f.label}</span>
+                  <span className={`text-xs font-semibold ${s.val}`}>{f.value}</span>
                 </motion.div>
               );
             })}
           </div>
-          <p className="mt-2 text-[9px] text-[#9A8E84] text-right">Dhiraj Kumar · 10:02 AM ✓✓</p>
+          <p className="mt-2 text-xs text-[#9A8E84] text-right">Dhiraj Kumar · 10:02 AM ✓✓</p>
         </motion.div>
 
         {/* Right: Google Sheet row */}
@@ -514,19 +514,19 @@ function ExtractionSlide({ reducedMotion }) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.35, duration: 0.55, ease: EASE }}
         >
-          <p className="text-[10px] uppercase tracking-widest text-[#1A8A4A]/70 mb-2 flex items-center gap-1.5">
+          <p className="text-xs uppercase tracking-widest text-[#1A8A4A]/70 mb-2 flex items-center gap-1.5">
             <Table2 size={11} /> MT Report · Google Sheet · auto-updated
           </p>
 
           <div className="flex flex-wrap gap-1.5 mb-3">
             {categories.map((c) => (
-              <span key={c.label} className={`text-[9px] font-semibold px-2 py-0.5 rounded-full ${c.bg} ${c.text}`}>
+              <span key={c.label} className={`text-xs font-semibold px-2 py-0.5 rounded-full ${c.bg} ${c.text}`}>
                 {c.label}
               </span>
             ))}
           </div>
 
-          <div className="rounded-xl overflow-hidden border border-[#C8E0D2] text-[9px]">
+          <div className="rounded-xl overflow-hidden border border-[#C8E0D2] text-xs">
             <div className="grid grid-cols-5 bg-[#D9F0E5] text-[#2A5A3F] font-semibold uppercase tracking-wider">
               {['Outlet', 'City', 'Product', 'MRP', 'Qty'].map((col, ci) => (
                 <div key={col} className={`px-1.5 py-1.5 ${ci < 4 ? 'border-r border-[#C8E0D2]' : ''}`}>{col}</div>
@@ -553,12 +553,12 @@ function ExtractionSlide({ reducedMotion }) {
             </motion.div>
           </div>
 
-          <div className="mt-2 flex items-center gap-1.5 text-[10px] text-[#1A8A4A]">
+          <div className="mt-2 flex items-center gap-1.5 text-xs text-[#1A8A4A]">
             <CheckCircle2 size={11} />
             <span>Row added · 10:02 AM · from Dhiraj Kumar's message</span>
           </div>
 
-          <p className="mt-2 text-[10px] text-[#6A6058] leading-relaxed">
+          <p className="mt-2 text-xs text-[#6A6058] leading-relaxed">
             Every product line in the message becomes its own row — with name, MRP, and quantity captured separately. Zone, state, and city tabs are populated automatically.
           </p>
         </motion.div>
@@ -655,9 +655,9 @@ function EdgeCasesSlide({ reducedMotion }) {
               <p className="text-xs font-bold text-[#1E1E1E]">{c.title}</p>
             </div>
             <div className="rounded-lg bg-[#FFF5F5] border border-[#EDD9D9] px-3 py-1.5">
-              <p className="text-[9px] text-[#C53030] font-mono">{c.problem}</p>
+              <p className="text-xs text-[#C53030] font-mono">{c.problem}</p>
             </div>
-            <p className="text-[10px] text-[#6A6058] leading-relaxed">{c.solution}</p>
+            <p className="text-xs text-[#6A6058] leading-relaxed">{c.solution}</p>
           </motion.div>
         ))}
       </div>
@@ -746,7 +746,7 @@ function AnalyticsSlide({ reducedMotion }) {
               </div>
               <p className="text-xs font-bold text-[#1E1E1E]">{item.title}</p>
             </div>
-            <p className="text-[10px] text-[#6A6058] leading-relaxed">{item.body}</p>
+            <p className="text-xs text-[#6A6058] leading-relaxed">{item.body}</p>
           </motion.div>
         ))}
       </div>
@@ -759,10 +759,10 @@ function AnalyticsSlide({ reducedMotion }) {
       >
         <div className="shrink-0 text-center">
           <p className="text-xl font-black text-[#2563EB]">24 × 7</p>
-          <p className="text-[9px] text-[#2563EB]/70 font-semibold uppercase tracking-wide">Always live</p>
+          <p className="text-xs text-[#2563EB]/70 font-semibold uppercase tracking-wide">Always live</p>
         </div>
         <div className="w-px h-8 bg-[#2563EB]/20 shrink-0" />
-        <p className="text-[11px] text-[#3A4A6A] leading-relaxed">
+        <p className="text-xs text-[#3A4A6A] leading-relaxed">
           The app is private and accessible only to authorised team members. Data flows directly from your WhatsApp group into the app — no exports, no manual uploads, no stale snapshots.
         </p>
       </motion.div>
@@ -822,7 +822,7 @@ function ValueAndTrustSlide({ reducedMotion }) {
           <p className="text-xs font-bold text-[#C53030] uppercase tracking-wider mb-3">Before Querygen</p>
           <ul className="space-y-2">
             {before.map((item) => (
-              <li key={item} className="flex items-start gap-2 text-[11px] text-[#6A5050]">
+              <li key={item} className="flex items-start gap-2 text-xs text-[#6A5050]">
                 <span className="mt-0.5 text-[#C53030] shrink-0">✗</span>
                 {item}
               </li>
@@ -840,7 +840,7 @@ function ValueAndTrustSlide({ reducedMotion }) {
           <p className="text-xs font-bold text-[#1A8A4A] uppercase tracking-wider mb-3">After Querygen</p>
           <ul className="space-y-2">
             {after.map((item) => (
-              <li key={item} className="flex items-start gap-2 text-[11px] text-[#2A4A38]">
+              <li key={item} className="flex items-start gap-2 text-xs text-[#2A4A38]">
                 <CheckCircle2 size={12} className="mt-0.5 text-[#1A8A4A] shrink-0" />
                 {item}
               </li>
@@ -877,8 +877,8 @@ function ValueAndTrustSlide({ reducedMotion }) {
       >
         <ShieldCheck size={28} className="text-[#1A8A4A] shrink-0" />
         <div>
-          <p className="text-sm font-bold text-[#1A8A4A]">NDA signed with CFPL</p>
-          <p className="text-[10px] text-[#4A7060] leading-relaxed mt-0.5">
+          <p className="text-sm font-bold text-[#1A8A4A]">NDA signed with client</p>
+          <p className="text-xs text-[#4A7060] leading-relaxed mt-0.5">
             Querygen signs a Non-Disclosure Agreement before any integration begins. Your field data, your outlet information, and your sales figures are never shared with any third party — ever.
           </p>
         </div>
@@ -955,99 +955,173 @@ export default function CFPLDeck() {
     <div className="min-h-screen bg-[#F7F5F2] text-[#1E1E1E]">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Amaranth:wght@700&display=swap');
+
+        /* ── Print / Save-as-PDF styles ── */
+        @media print {
+          @page { size: A4 landscape; margin: 10mm 12mm; }
+
+          /* Hide the interactive deck */
+          .deck-interactive { display: none !important; }
+
+          /* Show all-slides print view */
+          .deck-print { display: block !important; }
+
+          /* Each slide is its own page */
+          .print-slide {
+            page-break-after: always;
+            break-after: page;
+            width: 100%;
+            min-height: 185mm;
+            max-height: 185mm;
+            overflow: hidden;
+            background: #F7F5F2;
+            box-sizing: border-box;
+            padding: 8mm 10mm;
+          }
+          .print-slide:last-child {
+            page-break-after: avoid;
+            break-after: avoid;
+          }
+
+          /* Force colours to print */
+          * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+
+          /* Kill animations */
+          *, *::before, *::after {
+            animation: none !important;
+            transition: none !important;
+          }
+
+          /* Slide number tag in top-right of each print slide */
+          .print-slide-num {
+            display: block !important;
+          }
+        }
+
+        /* On screen: hide the print view */
+        .deck-print { display: none; }
+        .print-slide-num { display: none; }
       `}</style>
 
-      {/* Logo */}
-      <div className="pointer-events-none fixed top-5 left-6 sm:top-7 sm:left-10 z-30 flex items-center gap-2.5">
-        <span className="text-[26px] font-bold leading-none text-[#1A8A4A]" style={{ fontFamily: "'Amaranth', sans-serif" }}>
-          Q
-        </span>
-        <div>
-          <p className="text-sm font-medium text-[#26221d] leading-none">querygen.ai</p>
-          <p className="text-[10px] text-[#9A8E84] mt-0.5 leading-none">WhatsApp → Excel, automatically</p>
-        </div>
-      </div>
-
-      {/* Slides button */}
-      <button
-        onClick={() => setShowIndex(true)}
-        className="fixed top-5 right-5 sm:top-7 sm:right-7 z-30 text-sm px-3 py-1.5 rounded-lg border border-[#D7D0C8] bg-white/80 text-[#2C2C2C] hover:bg-[#F1EEE9] transition-colors"
-      >
-        Slides
-      </button>
-
-      <div className="max-w-6xl mx-auto px-6 sm:px-10 py-14 sm:py-16 min-h-screen flex flex-col">
-        <main className="flex-1 flex items-center">
-          <motion.div
-            key={index}
-            className="w-full"
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.4, ease: EASE }}
-          >
-            <Component reducedMotion={reducedMotion} />
-          </motion.div>
-        </main>
-
-        <footer className="pt-6 flex items-center justify-between">
-          <span className="text-xs text-[#9A8E84]">{index + 1} / {SLIDES.length}</span>
-          <div className="flex gap-2">
-            <button
-              onClick={() => setIndex((p) => Math.max(p - 1, 0))}
-              disabled={isFirst}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#D7D0C8] text-[#2C2C2C] hover:bg-[#F1EEE9] disabled:opacity-35 transition-colors text-sm"
-            >
-              <ArrowLeft size={15} /> Previous
-            </button>
-            <button
-              onClick={() => setIndex((p) => Math.min(p + 1, SLIDES.length - 1))}
-              disabled={isLast}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1F1F1F] text-white hover:bg-black disabled:opacity-35 transition-colors text-sm"
-            >
-              Next <ArrowRight size={15} />
-            </button>
+      {/* ── Interactive deck (hidden when printing) ── */}
+      <div className="deck-interactive">
+        {/* Logo */}
+        <div className="pointer-events-none fixed top-5 left-6 sm:top-7 sm:left-10 z-30 flex items-center gap-2.5">
+          <span className="text-[26px] font-bold leading-none text-[#1A8A4A]" style={{ fontFamily: "'Amaranth', sans-serif" }}>
+            Q
+          </span>
+          <div>
+            <p className="text-sm font-medium text-[#26221d] leading-none">querygen.ai</p>
+            <p className="text-xs text-[#9A8E84] mt-0.5 leading-none">WhatsApp → Excel, automatically</p>
           </div>
-        </footer>
-      </div>
+        </div>
 
-      {/* Slide index drawer */}
-      {showIndex && (
-        <div
-          className="fixed inset-0 z-40 bg-black/20 flex justify-end"
-          onClick={() => setShowIndex(false)}
-        >
-          <div
-            className="w-64 bg-[#F7F5F2] border-l border-[#D7D0C8] h-full overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
+        {/* Top-right buttons */}
+        <div className="fixed top-5 right-5 sm:top-7 sm:right-7 z-30 flex gap-2">
+          <button
+            onClick={() => window.print()}
+            className="text-sm px-3 py-1.5 rounded-lg border border-[#D7D0C8] bg-white/80 text-[#2C2C2C] hover:bg-[#F1EEE9] transition-colors"
           >
-            <div className="sticky top-0 bg-[#F7F5F2] border-b border-[#DDD6CE] px-4 py-3 flex items-center justify-between">
-              <h3 className="text-base font-semibold">Slides</h3>
+            Save as PDF
+          </button>
+          <button
+            onClick={() => setShowIndex(true)}
+            className="text-sm px-3 py-1.5 rounded-lg border border-[#D7D0C8] bg-white/80 text-[#2C2C2C] hover:bg-[#F1EEE9] transition-colors"
+          >
+            Slides
+          </button>
+        </div>
+
+        <div className="max-w-6xl mx-auto px-6 sm:px-10 py-14 sm:py-16 min-h-screen flex flex-col">
+          <main className="flex-1 flex items-center">
+            <motion.div
+              key={index}
+              className="w-full"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.4, ease: EASE }}
+            >
+              <Component reducedMotion={reducedMotion} />
+            </motion.div>
+          </main>
+
+          <footer className="pt-6 flex items-center justify-between">
+            <span className="text-xs text-[#9A8E84]">{index + 1} / {SLIDES.length}</span>
+            <div className="flex gap-2">
               <button
-                onClick={() => setShowIndex(false)}
-                className="text-sm px-2 py-1 rounded border border-[#D7D0C8] hover:bg-[#F1EEE9]"
+                onClick={() => setIndex((p) => Math.max(p - 1, 0))}
+                disabled={isFirst}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#D7D0C8] text-[#2C2C2C] hover:bg-[#F1EEE9] disabled:opacity-35 transition-colors text-sm"
               >
-                ✕
+                <ArrowLeft size={15} /> Previous
+              </button>
+              <button
+                onClick={() => setIndex((p) => Math.min(p + 1, SLIDES.length - 1))}
+                disabled={isLast}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1F1F1F] text-white hover:bg-black disabled:opacity-35 transition-colors text-sm"
+              >
+                Next <ArrowRight size={15} />
               </button>
             </div>
-            <div className="p-3 space-y-2">
-              {SLIDES.map((s, i) => (
+          </footer>
+        </div>
+
+        {/* Slide index drawer */}
+        {showIndex && (
+          <div
+            className="fixed inset-0 z-40 bg-black/20 flex justify-end"
+            onClick={() => setShowIndex(false)}
+          >
+            <div
+              className="w-64 bg-[#F7F5F2] border-l border-[#D7D0C8] h-full overflow-y-auto"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="sticky top-0 bg-[#F7F5F2] border-b border-[#DDD6CE] px-4 py-3 flex items-center justify-between">
+                <h3 className="text-base font-semibold">Slides</h3>
                 <button
-                  key={s.id}
-                  onClick={() => { setIndex(i); setShowIndex(false); }}
-                  className={`w-full text-left px-3 py-3 rounded-xl border transition-colors ${
-                    i === index
-                      ? 'bg-white border-[#1F1F1F]'
-                      : 'bg-[#F7F5F2] border-[#DDD6CE] hover:bg-white'
-                  }`}
+                  onClick={() => setShowIndex(false)}
+                  className="text-sm px-2 py-1 rounded border border-[#D7D0C8] hover:bg-[#F1EEE9]"
                 >
-                  <p className="text-[10px] uppercase tracking-wide text-[#888]">Slide {i + 1}</p>
-                  <p className="text-sm font-medium mt-0.5">{s.title}</p>
+                  ✕
                 </button>
-              ))}
+              </div>
+              <div className="p-3 space-y-2">
+                {SLIDES.map((s, i) => (
+                  <button
+                    key={s.id}
+                    onClick={() => { setIndex(i); setShowIndex(false); }}
+                    className={`w-full text-left px-3 py-3 rounded-xl border transition-colors ${
+                      i === index
+                        ? 'bg-white border-[#1F1F1F]'
+                        : 'bg-[#F7F5F2] border-[#DDD6CE] hover:bg-white'
+                    }`}
+                  >
+                    <p className="text-xs uppercase tracking-wide text-[#888]">Slide {i + 1}</p>
+                    <p className="text-sm font-medium mt-0.5">{s.title}</p>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
+
+      {/* ── Print-all view (hidden on screen, one slide per page when printing) ── */}
+      <div className="deck-print">
+        {SLIDES.map((s, i) => (
+          <div key={s.id} className="print-slide">
+            {/* Slide number + title header */}
+            <div className="print-slide-num flex items-center justify-between mb-3 pb-2 border-b border-[#D9D3CC]">
+              <div className="flex items-center gap-2">
+                <span className="text-[26px] font-bold leading-none text-[#1A8A4A]" style={{ fontFamily: "'Amaranth', sans-serif" }}>Q</span>
+                <span className="text-xs font-medium text-[#9A8E84]">querygen.ai</span>
+              </div>
+              <span className="text-xs text-[#9A8E84]">{i + 1} / {SLIDES.length} · {s.title}</span>
+            </div>
+            <s.Component reducedMotion={true} />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
