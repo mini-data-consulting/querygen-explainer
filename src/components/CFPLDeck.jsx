@@ -942,40 +942,57 @@ export default function CFPLDeck() {
   const isLast  = index === SLIDES.length - 1;
   const { Component } = SLIDES[index];
 
-  // One-click PDF: render each print slide to an image and assemble an
-  // A4-landscape PDF, one slide per page. Falls back to the print dialog.
+  // One-click PDF: reveal all slides behind a loading overlay (so the user
+  // doesn't see them), capture each to canvas, assemble into a multi-page
+  // A4-landscape PDF, and download it.
   const handleDownloadPdf = async () => {
     if (pdfBusy) return;
-    setPdfBusy(true);
+    setPdfBusy(true);          // shows the loading overlay immediately
     const root = printRef.current;
+    if (!root) { setPdfBusy(false); return; }
     try {
-      const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
+      const [{ default: html2canvas }, jspdfMod] = await Promise.all([
         import('html2canvas'),
         import('jspdf'),
       ]);
+      // Handle different export shapes across jsPDF versions
+      const JsPDF = jspdfMod.jsPDF ?? jspdfMod.default?.jsPDF ?? jspdfMod.default;
+      if (typeof JsPDF !== 'function') throw new Error('jsPDF constructor not found in module');
+
       root.classList.add('pdf-capturing');
+      // Two rAF frames so the browser applies the class and lays out slides
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       if (document.fonts?.ready) await document.fonts.ready;
 
       const slides = Array.from(root.querySelectorAll('.print-slide'));
-      const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      if (!slides.length) throw new Error('No slides found in print container');
+
+      const pdf = new JsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
       const pageW = pdf.internal.pageSize.getWidth();
       const pageH = pdf.internal.pageSize.getHeight();
 
       for (let i = 0; i < slides.length; i++) {
-        const canvas = await html2canvas(slides[i], { scale: 2, backgroundColor: '#F7F5F2' });
+        const canvas = await html2canvas(slides[i], {
+          scale: 2,
+          backgroundColor: '#F7F5F2',
+          useCORS: true,
+          allowTaint: true,
+          logging: false,
+        });
         const imgH = (canvas.height / canvas.width) * pageW;
         const y = Math.max(0, (pageH - imgH) / 2);
         if (i > 0) pdf.addPage();
         pdf.setFillColor(247, 245, 242);
         pdf.rect(0, 0, pageW, pageH, 'F');
-        pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, y, pageW, imgH);
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, y, pageW, imgH);
       }
       pdf.save('querygen-whatsapp-to-excel.pdf');
     } catch (err) {
-      console.error('PDF export failed, falling back to print', err);
-      window.print();
+      console.error('PDF export failed:', err);
+      // eslint-disable-next-line no-alert
+      alert(`PDF export failed: ${err.message}\n\nYou can use Cmd+P / Ctrl+P and choose "Save as PDF" instead.`);
     } finally {
-      if (root) root.classList.remove('pdf-capturing');
+      root.classList.remove('pdf-capturing');
       setPdfBusy(false);
     }
   };
@@ -1082,10 +1099,10 @@ export default function CFPLDeck() {
         .deck-print.pdf-capturing {
           display: block;
           position: fixed;
-          left: -10000px;
           top: 0;
+          left: 0;
           width: 1123px;
-          z-index: -1;
+          z-index: 10;
         }
 
         /* ── Print / Save-as-PDF ── */
@@ -1097,6 +1114,14 @@ export default function CFPLDeck() {
           *, *::before, *::after { animation: none !important; transition: none !important; }
         }
       `}</style>
+
+      {/* Loading overlay — sits above deck-print while slides are being captured */}
+      {pdfBusy && (
+        <div className="fixed inset-0 z-50 bg-[#F7F5F2]/95 flex flex-col items-center justify-center gap-3">
+          <div className="w-6 h-6 rounded-full border-2 border-[#1A8A4A] border-t-transparent animate-spin" />
+          <p className="text-sm text-[#4A4540]">Generating PDF — this takes a few seconds…</p>
+        </div>
+      )}
 
       {/* ── Interactive deck (hidden when printing) ── */}
       <div className="deck-interactive">
