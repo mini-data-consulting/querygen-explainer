@@ -124,7 +124,7 @@ function OverviewSlide() {
         </p>
       </motion.div>
 
-      <div className="mt-7 flex flex-col sm:flex-row gap-4">
+      <div className="prow mt-7 flex flex-col sm:flex-row gap-4">
         {chain.map((item, i) => (
           <motion.div
             key={item.step}
@@ -250,7 +250,7 @@ function TodayFlowSlide({ reducedMotion }) {
 
       <div className="mt-7 relative rounded-[28px] border border-[#D9D3CC] bg-gradient-to-br from-[#FDFCFA] via-[#F8F4EF] to-[#EEE8DF] p-6">
         <div className="pointer-events-none absolute -top-8 -left-4 w-48 h-48 rounded-full bg-[#E8B84B]/10 blur-3xl" />
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-start gap-2 sm:gap-0">
+        <div className="prow flex flex-col sm:flex-row items-stretch sm:items-start gap-2 sm:gap-0">
           {steps.flatMap((step, i) => {
             const items = [
               <motion.div
@@ -497,7 +497,7 @@ function ExtractionSlide({ reducedMotion }) {
         </p>
       </motion.div>
 
-      <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div className="pcols-2 mt-6 grid grid-cols-1 md:grid-cols-2 gap-5">
         {/* Left: WA message */}
         <motion.div
           className="rounded-[26px] border border-[#D6CEC2] bg-white/90 px-5 py-4 shadow-[0_14px_30px_rgba(44,38,30,0.07)]"
@@ -658,7 +658,7 @@ function EdgeCasesSlide() {
         </p>
       </motion.div>
 
-      <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className="pcols-3 mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {cases.map((c, i) => (
           <motion.div
             key={c.title}
@@ -750,7 +750,7 @@ function AnalyticsSlide() {
         </p>
       </motion.div>
 
-      <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className="pcols-3 mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {insights.map((item, i) => (
           <motion.div
             key={item.title}
@@ -773,7 +773,7 @@ function AnalyticsSlide() {
         ))}
       </div>
 
-      <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div className="pcols-2 mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
         {/* Private & live */}
         <motion.div
           className="rounded-2xl border border-[#2563EB]/20 bg-gradient-to-r from-[#EBF2FF] to-[#F5F8FF] px-5 py-3 flex items-center gap-3"
@@ -850,7 +850,7 @@ function ValueAndTrustSlide() {
         </p>
       </motion.div>
 
-      <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="pcols-2 mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Before */}
         <motion.div
           className="rounded-[22px] border border-[#EDD9D9] bg-[#FFF5F5] px-5 py-4"
@@ -902,7 +902,7 @@ function ValueAndTrustSlide() {
             <p className="text-xs text-[#4A7060] leading-relaxed mt-1">
               Before any work begins, we sign a Non-Disclosure Agreement — a written, legal promise to keep your information private. In plain terms:
             </p>
-            <ul className="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <ul className="pcols-3 mt-2 grid grid-cols-1 sm:grid-cols-3 gap-2">
               {ndaPoints.map((p) => (
                 <li
                   key={p}
@@ -1014,29 +1014,38 @@ export default function CFPLDeck() {
             width: 100%;
             background: #F7F5F2;
             box-sizing: border-box;
-            padding: 5mm 7mm;
+            padding: 6mm 8mm;
           }
           .print-slide:last-child {
             page-break-after: avoid;
             break-after: avoid;
           }
 
-          /* Compact typography + spacing so every slide fits one page */
-          .print-slide h2 { font-size: 20px !important; line-height: 1.15 !important; }
-          .print-slide .deck-sub { font-size: 11px !important; line-height: 1.35 !important; margin-top: 5px !important; }
-          .print-slide .text-sm { font-size: 12.5px !important; line-height: 1.25 !important; }
-          .print-slide .text-base { font-size: 12px !important; }
-          .print-slide .text-lg { font-size: 13px !important; }
-          .print-slide .text-xs { font-size: 11px !important; line-height: 1.3 !important; }
-          .print-slide .mt-7, .print-slide .mt-6 { margin-top: 12px !important; }
-          .print-slide .mt-5, .print-slide .mt-4 { margin-top: 8px !important; }
-          .print-slide .mt-3 { margin-top: 6px !important; }
-          .print-slide .py-4 { padding-top: 8px !important; padding-bottom: 8px !important; }
-          .print-slide .py-3 { padding-top: 6px !important; padding-bottom: 6px !important; }
-          .print-slide .gap-4 { gap: 9px !important; }
-          .print-slide .gap-3 { gap: 7px !important; }
-          .print-slide .space-y-2 > * + * { margin-top: 5px !important; }
-          .print-slide .mb-3 { margin-bottom: 6px !important; }
+          /* Keep multi-column layouts side by side in print. Tailwind's
+             responsive breakpoints are unreliable when printing, so force the
+             intended columns explicitly — this is what was collapsing slides
+             into a tall single column and pushing content off the page. */
+          .print-slide .pcols-2 { display: grid !important; grid-template-columns: 1fr 1fr !important; }
+          .print-slide .pcols-3 { display: grid !important; grid-template-columns: 1fr 1fr 1fr !important; }
+          .print-slide .prow { display: flex !important; flex-direction: row !important; }
+
+          /* Typography + spacing tuned to fit one page at a readable size */
+          .print-slide h2 { font-size: 24px !important; line-height: 1.15 !important; }
+          .print-slide .deck-sub { font-size: 13px !important; line-height: 1.4 !important; margin-top: 6px !important; }
+          .print-slide .text-sm { font-size: 13px !important; line-height: 1.3 !important; }
+          .print-slide .text-base { font-size: 13px !important; }
+          .print-slide .text-lg { font-size: 14px !important; }
+          .print-slide .text-xs { font-size: 12px !important; line-height: 1.35 !important; }
+          .print-slide .mt-7, .print-slide .mt-6 { margin-top: 16px !important; }
+          .print-slide .mt-5, .print-slide .mt-4 { margin-top: 12px !important; }
+          .print-slide .mt-3 { margin-top: 8px !important; }
+          .print-slide .gap-5 { gap: 12px !important; }
+          .print-slide .gap-4 { gap: 11px !important; }
+          .print-slide .gap-3 { gap: 9px !important; }
+          .print-slide .py-4 { padding-top: 11px !important; padding-bottom: 11px !important; }
+          .print-slide .py-3 { padding-top: 9px !important; padding-bottom: 9px !important; }
+          .print-slide .space-y-2 > * + * { margin-top: 6px !important; }
+          .print-slide .mb-3 { margin-bottom: 7px !important; }
 
           /* Force colours to print */
           * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
