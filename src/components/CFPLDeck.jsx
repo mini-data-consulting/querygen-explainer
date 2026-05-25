@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -21,40 +21,91 @@ import {
 import { motion, useReducedMotion } from 'framer-motion';
 
 const HEADING = 'text-3xl sm:text-4xl font-semibold leading-tight tracking-tight text-[#1E1E1E]';
-const SUBTEXT = 'mt-3 text-base sm:text-lg leading-relaxed text-[#4A4540]';
+const SUBTEXT = 'deck-sub mt-3 text-base sm:text-lg leading-relaxed text-[#4A4540]';
 const EASE = [0.22, 1, 0.36, 1];
 
+// ── Shared step card + connector (used by the two "How it works" slides) ──────
+function StepCard({ step, delay }) {
+  return (
+    <motion.div
+      className="rounded-2xl border bg-white shadow-[0_2px_8px_rgba(44,38,30,0.06)] px-4 py-3"
+      style={{ borderColor: step.color + '35' }}
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay, duration: 0.4, ease: EASE }}
+    >
+      <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+        <div
+          className="w-6 h-6 rounded-lg flex items-center justify-center shrink-0"
+          style={{ backgroundColor: step.bg }}
+        >
+          <span style={{ color: step.color }}>{step.icon}</span>
+        </div>
+        <span className="text-xs font-bold uppercase tracking-widest" style={{ color: step.color }}>
+          {step.isDecision ? 'Check' : `Step ${step.num}`}
+        </span>
+        <span className="text-xs text-[#9A8E84]">· {step.label}</span>
+        {step.isDecision && (
+          <span className="ml-auto text-xs font-semibold bg-[#FEF3C7] text-[#B45309] px-2 py-0.5 rounded-full">
+            Not a report → ignored
+          </span>
+        )}
+      </div>
+      <p className="text-sm font-bold text-[#1E1E1E] mb-1">{step.title}</p>
+      <p className="text-xs text-[#6A6058] leading-relaxed">{step.body}</p>
+    </motion.div>
+  );
+}
+
+function VertConn({ delay, label }) {
+  return (
+    <motion.div
+      className="flex items-center gap-2 py-1 pl-3"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ delay, duration: 0.3 }}
+    >
+      <div className="w-px h-5 bg-[#1A8A4A]/40" />
+      {label && (
+        <span className="text-xs font-semibold text-[#1A8A4A] bg-[#E2F5EB] px-2 py-0.5 rounded-full">
+          {label}
+        </span>
+      )}
+    </motion.div>
+  );
+}
+
 // ── Slide 0: Overview — Hook for SVP audience ───────────────────────────────
-function OverviewSlide({ reducedMotion }) {
+function OverviewSlide() {
   const chain = [
     {
       step: '01',
       icon: <MessageSquare size={18} className="text-white" />,
       bg: '#075E54',
-      label: 'Field Team on WhatsApp',
-      body: 'Promoters and TAs send Consumer Activation Reports to your WhatsApp group — exactly as they do today. No new app, no change to how your field staff works.',
+      label: 'Field team on WhatsApp',
+      body: 'Your promoters send their daily reports to your WhatsApp group, exactly like today. No new app to learn.',
     },
     {
       step: '02',
       icon: <Sparkles size={18} className="text-white" />,
       bg: '#1A8A4A',
-      label: 'Querygen Reads & Processes',
-      body: 'Querygen reads every incoming message in real time, identifies activation reports, extracts all structured data, monitors for anomalies, and stores everything in Google Sheets — 24 hours a day, 7 days a week.',
+      label: 'Querygen reads & saves',
+      body: 'Querygen reads every message as it arrives, pulls out the numbers, and saves them to a live sheet — 24×7.',
     },
     {
       step: '03',
       icon: <BarChart3 size={18} className="text-white" />,
       bg: '#2563EB',
-      label: 'Live Analytics for Management',
-      body: 'A private analytics app — linked directly to the live Google Sheet — delivers real-time dashboards, city-wise performance views, product trends, and anomaly alerts. Accessible to management at any time, from any device.',
+      label: 'Live view for management',
+      body: 'A private app turns that live data into dashboards your management can open anytime, from any device.',
     },
   ];
 
   const outcomes = [
-    { icon: <Zap size={13} className="text-[#1A8A4A] shrink-0" />,        val: 'Zero',      label: 'manual data entry' },
-    { icon: <Clock size={13} className="text-[#1A8A4A] shrink-0" />,       val: 'Real-time', label: 'data, not week-old reports' },
-    { icon: <BarChart3 size={13} className="text-[#1A8A4A] shrink-0" />,   val: '24 × 7',   label: 'analytics & field visibility' },
-    { icon: <Lock size={13} className="text-[#1A8A4A] shrink-0" />,        val: 'NDA',       label: 'signed — your data stays yours' },
+    { icon: <Zap size={13} className="text-[#1A8A4A] shrink-0" />,      val: 'Zero',      label: 'manual typing' },
+    { icon: <Clock size={13} className="text-[#1A8A4A] shrink-0" />,    val: 'Real-time', label: 'data, not week-old reports' },
+    { icon: <BarChart3 size={13} className="text-[#1A8A4A] shrink-0" />, val: '24 × 7',   label: 'visibility into the field' },
+    { icon: <Lock size={13} className="text-[#1A8A4A] shrink-0" />,     val: 'NDA',       label: 'signed — your data stays yours' },
   ];
 
   return (
@@ -65,15 +116,15 @@ function OverviewSlide({ reducedMotion }) {
         transition={{ duration: 0.5, ease: EASE }}
       >
         <span className="inline-block text-sm font-semibold uppercase tracking-wider text-[#1A8A4A] bg-[#E2F5EB] px-3.5 py-1.5 rounded-full mb-5">
-          For Client Leadership
+          For Client leadership
         </span>
-        <h2 className={HEADING}>Your field data, automated and analysed.</h2>
+        <h2 className={HEADING}>Your field data, automated and ready to read.</h2>
         <p className={SUBTEXT}>
-          Your promoters already send daily activation reports on WhatsApp. Querygen turns those messages into live, structured data and delivers actionable analytics to your management team — with no change to how your field team works.
+          Your promoters already send daily reports on WhatsApp. Querygen turns those messages into live, organised data and gives your management ready-to-read dashboards — with nothing changing for your field team.
         </p>
       </motion.div>
 
-      <div className="mt-7 flex flex-col sm:flex-row gap-4">
+      <div className="prow mt-7 flex flex-col sm:flex-row gap-4">
         {chain.map((item, i) => (
           <motion.div
             key={item.step}
@@ -149,36 +200,36 @@ function TodayFlowSlide({ reducedMotion }) {
   const steps = [
     {
       emoji: '📱',
-      title: 'Field TA sends a report',
-      body: 'A promoter completes an activation at an outlet and sends a Consumer Activation Report to the WhatsApp group — from any of 20+ cities across the country.',
+      title: 'A promoter sends a report',
+      body: 'A promoter finishes an activation and sends a report to the WhatsApp group — from any of 20+ cities.',
     },
     {
       emoji: '💬',
-      title: 'Message sits in a busy chat',
-      body: 'Reports pile up alongside greetings, photos, and unrelated messages throughout the day. There is no separation and no structure — it all looks the same in the group.',
+      title: 'It sits in a busy chat',
+      body: 'Reports pile up among greetings, photos, and chit-chat. Nothing is sorted, nothing is structured.',
     },
     {
       emoji: '🧑‍💻',
-      title: 'One admin reads every message',
-      body: 'A single person opens each message manually and types the numbers into Excel row by row. This is their entire job — and any distraction means data gets missed or entered wrong.',
+      title: 'One admin types it all',
+      body: 'A single person reads every message and types each number into Excel by hand — all day, every day.',
     },
     {
       emoji: '📊',
-      title: 'MT, SAMT & GT files built by hand',
-      body: 'Three separate report files are assembled manually, sheet by sheet. Every typo in entry, every skipped row, every formula error directly corrupts the data management relies on.',
+      title: 'Reports built by hand',
+      body: 'Three files (MT, SAMT, GT) are assembled manually. One typo or skipped row corrupts the data.',
     },
     {
       emoji: '📧',
-      title: 'Report emailed once a week',
-      body: 'By the time management sees the numbers, the activity is 5–7 days old. Any chance to course-correct — a store that underperformed, a city that surged — has already passed.',
+      title: 'Emailed once a week',
+      body: 'Management sees the numbers 5–7 days later — too late to fix a weak store or back a strong city.',
     },
   ];
 
   const stats = [
-    { val: '20+',    label: 'cities sending reports every single day' },
-    { val: '1',      label: 'admin spending their entire day on manual entry' },
+    { val: '20+',     label: 'cities sending reports every day' },
+    { val: '1',       label: 'admin typing all day, by hand' },
     { val: '5–7 days', label: 'before leadership sees the data' },
-    { val: 'Hours',  label: 'of avoidable effort lost every week' },
+    { val: 'Hours',   label: 'of avoidable work lost each week' },
   ];
 
   return (
@@ -191,15 +242,15 @@ function TodayFlowSlide({ reducedMotion }) {
         <span className="inline-block text-sm font-semibold uppercase tracking-wider text-[#7A6F5E] bg-[#EDE8E1] px-3.5 py-1.5 rounded-full mb-5">
           Today's process
         </span>
-        <h2 className={HEADING}>A 20-city operation, managed manually.</h2>
+        <h2 className={HEADING}>A 20-city operation, run by hand.</h2>
         <p className={SUBTEXT}>
-          Every day, your field team sends hundreds of activation reports on WhatsApp. But today, a single admin reads each one and types the data into Excel by hand. By the time management sees the numbers, the window to act on them has already closed.
+          Every day your field team sends hundreds of reports on WhatsApp. Today, one admin reads each one and types it into Excel by hand. By the time management sees the numbers, the chance to act has already passed.
         </p>
       </motion.div>
 
       <div className="mt-7 relative rounded-[28px] border border-[#D9D3CC] bg-gradient-to-br from-[#FDFCFA] via-[#F8F4EF] to-[#EEE8DF] p-6">
         <div className="pointer-events-none absolute -top-8 -left-4 w-48 h-48 rounded-full bg-[#E8B84B]/10 blur-3xl" />
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-start gap-2 sm:gap-0">
+        <div className="prow flex flex-col sm:flex-row items-stretch sm:items-start gap-2 sm:gap-0">
           {steps.flatMap((step, i) => {
             const items = [
               <motion.div
@@ -244,35 +295,35 @@ function TodayFlowSlide({ reducedMotion }) {
   );
 }
 
-// ── Slide 2: How Querygen Works — process flowchart ──────────────────────────
-function QuerygenFlowSlide({ reducedMotion }) {
-  const leftSteps = [
+// ── Slide 2: How Querygen works — Part 1 (Capture) ───────────────────────────
+function QuerygenCaptureSlide() {
+  const steps = [
     {
       num: 1,
       color: '#075E54',
       bg: '#E2F5EB',
       icon: <MessageSquare size={13} />,
-      label: 'One-time Setup',
-      title: 'WhatsApp Group Connected',
-      body: 'Your company\'s existing WhatsApp number is connected to Querygen. Specific reporting groups (like "Reports – Client") are configured once with their workflows. Nothing changes for your field staff.',
+      label: 'One-time setup',
+      title: 'WhatsApp connected once',
+      body: 'We link your existing WhatsApp number to Querygen one time. Your field team notices no change at all.',
     },
     {
       num: 2,
       color: '#1A6A3A',
       bg: '#E6F4EC',
       icon: <MessageSquare size={13} />,
-      label: 'Trigger',
-      title: 'Message Arrives in the Group',
-      body: 'A field promoter or TA sends their Consumer Activation Report from the outlet. Querygen receives it instantly — the moment it hits the group.',
+      label: 'It begins',
+      title: 'A report arrives',
+      body: 'A promoter sends their report from the outlet. Querygen picks it up the moment it lands in the group.',
     },
     {
       num: '?',
       color: '#B45309',
       bg: '#FEF9EC',
       icon: <Filter size={13} />,
-      label: 'Smart Classification',
-      title: 'Is it an activation report?',
-      body: 'Querygen reads the message and determines its type. If it is a Consumer Activation Report, it triggers the data capture workflow. If it is a greeting, a photo, or anything unrelated — it is silently ignored. No noise in the data.',
+      label: 'Smart sorting',
+      title: 'Is it a report?',
+      body: 'Querygen reads each message. Real reports move ahead; greetings, photos, and chit-chat are ignored — so your data stays clean.',
       isDecision: true,
     },
     {
@@ -280,87 +331,11 @@ function QuerygenFlowSlide({ reducedMotion }) {
       color: '#1A8A4A',
       bg: '#E2F5EB',
       icon: <Sparkles size={13} />,
-      label: 'Extraction',
-      title: 'All Data Extracted from the Message',
-      body: 'Querygen reads the message content and extracts every data point: outlet name, city, product names, MRPs, quantities, footfall, trial counts, bill cuts, and total consumer sales value.',
+      label: 'Reading',
+      title: 'Every number pulled out',
+      body: 'Querygen reads the report and lifts out each detail: outlet, city, products, prices, quantities, footfall, and sales.',
     },
   ];
-
-  const rightSteps = [
-    {
-      num: 4,
-      color: '#1D6F42',
-      bg: '#E2F5EB',
-      icon: <Database size={13} />,
-      label: 'Storage',
-      title: 'Data Loaded into Google Sheet',
-      body: 'The extracted data is instantly written as a clean, structured row into the correct report sheet — MT, SAMT, or GT. No delay, no manual entry, no formatting required.',
-    },
-    {
-      num: 5,
-      color: '#B45309',
-      bg: '#FEF3C7',
-      icon: <AlertTriangle size={13} />,
-      label: 'Quality Control',
-      title: 'Anomalies Monitored Continuously',
-      body: 'Querygen monitors the incoming data for anomalies — unusual quantities, outlier sales values, inconsistent store data — and flags them before they reach management.',
-    },
-    {
-      num: 6,
-      color: '#2563EB',
-      bg: '#EBF2FF',
-      icon: <BarChart3 size={13} />,
-      label: 'Output',
-      title: 'Custom Analytics App Delivers Insights',
-      body: 'A private management app — linked directly to the live Google Sheet — delivers real-time dashboards, city-wise comparisons, product trends, and custom reports to your leadership team. Accessible from any device, at any time.',
-    },
-  ];
-
-  const StepCard = ({ step, delay }) => (
-    <motion.div
-      className="rounded-2xl border bg-white shadow-[0_2px_8px_rgba(44,38,30,0.06)] px-4 py-3"
-      style={{ borderColor: step.color + '35' }}
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay, duration: 0.4, ease: EASE }}
-    >
-      <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-        <div
-          className="w-6 h-6 rounded-lg flex items-center justify-center shrink-0"
-          style={{ backgroundColor: step.bg }}
-        >
-          <span style={{ color: step.color }}>{step.icon}</span>
-        </div>
-        <span className="text-xs font-bold uppercase tracking-widest" style={{ color: step.color }}>
-          {step.isDecision ? 'Classification' : `Step ${step.num}`}
-        </span>
-        <span className="text-xs text-[#9A8E84]">· {step.label}</span>
-        {step.isDecision && (
-          <span className="ml-auto text-xs font-semibold bg-[#FEF3C7] text-[#B45309] px-2 py-0.5 rounded-full">
-            Not a report → Ignored
-          </span>
-        )}
-      </div>
-      <p className="text-xs font-bold text-[#1E1E1E] mb-1">{step.title}</p>
-      <p className="text-xs text-[#6A6058] leading-relaxed">{step.body}</p>
-    </motion.div>
-  );
-
-  const VertConn = ({ delay, label }) => (
-    <motion.div
-      className="flex items-center gap-2 py-1 pl-3"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ delay, duration: 0.3 }}
-    >
-      <div className="w-px h-5 bg-[#1A8A4A]/40" />
-      {label && (
-        <span className="text-xs font-semibold text-[#1A8A4A] bg-[#E2F5EB] px-2 py-0.5 rounded-full">
-          {label}
-        </span>
-      )}
-    </motion.div>
-  );
 
   return (
     <section className="w-full">
@@ -370,60 +345,107 @@ function QuerygenFlowSlide({ reducedMotion }) {
         transition={{ duration: 0.5, ease: EASE }}
       >
         <span className="inline-block text-sm font-semibold uppercase tracking-wider text-[#1A8A4A] bg-[#E2F5EB] px-3.5 py-1.5 rounded-full mb-4">
-          How Querygen works
+          How it works · Part 1 of 2
         </span>
-        <h2 className={HEADING}>From WhatsApp message to management insight.</h2>
+        <h2 className={HEADING}>From a WhatsApp message to clean data.</h2>
         <p className={SUBTEXT}>
-          Once connected, Querygen runs fully on its own. Your field team sends reports exactly as they always have. Everything else — classification, extraction, storage, monitoring, and analytics — is handled automatically, around the clock.
+          Once connected, Querygen runs on its own. Your field team keeps sending reports exactly as they do today — Querygen reads each one, sorts out the noise, and captures every number.
         </p>
       </motion.div>
 
-      <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Left column: Steps 1–4 */}
-        <div className="flex flex-col">
-          {leftSteps.map((step, i) => (
-            <div key={step.num}>
-              <StepCard step={step} delay={0.1 + i * 0.12} />
-              {i < leftSteps.length - 1 && (
-                <VertConn
-                  delay={0.18 + i * 0.12}
-                  label={step.isDecision ? '✓ It\'s a report — proceed' : undefined}
-                />
-              )}
-            </div>
-          ))}
-        </div>
-
-        {/* Right column: Steps 5–7 + 24×7 badge */}
-        <div className="flex flex-col">
-          {rightSteps.map((step, i) => (
-            <div key={step.num}>
-              <StepCard step={step} delay={0.46 + i * 0.12} />
-              {i < rightSteps.length - 1 && <VertConn delay={0.54 + i * 0.12} />}
-            </div>
-          ))}
-
-          <motion.div
-            className="mt-3 rounded-2xl border border-[#1A8A4A]/20 bg-gradient-to-br from-[#E2F5EB] to-[#F5FCF8] px-4 py-3 flex items-center gap-3"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.88, duration: 0.4, ease: EASE }}
-          >
-            <Clock size={28} className="text-[#1A8A4A] shrink-0" />
-            <div>
-              <p className="text-sm font-black text-[#1A8A4A]">24 × 7 × 365 — Always on</p>
-              <p className="text-xs text-[#4A7060] leading-relaxed mt-0.5">
-                Every report captured across all cities. All data available the moment management needs it — no waiting for the weekly email.
-              </p>
-            </div>
-          </motion.div>
-        </div>
+      <div className="mt-6 max-w-3xl">
+        {steps.map((step, i) => (
+          <div key={step.num}>
+            <StepCard step={step} delay={0.1 + i * 0.12} />
+            {i < steps.length - 1 && (
+              <VertConn
+                delay={0.18 + i * 0.12}
+                label={step.isDecision ? "Yes — it's a report" : undefined}
+              />
+            )}
+          </div>
+        ))}
       </div>
     </section>
   );
 }
 
-// ── Slide 3: Data extraction ──────────────────────────────────────────────────
+// ── Slide 3: How Querygen works — Part 2 (Deliver) ───────────────────────────
+function QuerygenDeliverSlide() {
+  const steps = [
+    {
+      num: 4,
+      color: '#1D6F42',
+      bg: '#E2F5EB',
+      icon: <Database size={13} />,
+      label: 'Saving',
+      title: 'Saved to your Google Sheet',
+      body: 'Each report becomes a clean, ready row in the right file — MT, SAMT, or GT. No typing, no formatting.',
+    },
+    {
+      num: 5,
+      color: '#B45309',
+      bg: '#FEF3C7',
+      icon: <AlertTriangle size={13} />,
+      label: 'Quality check',
+      title: 'Errors flagged automatically',
+      body: 'Odd numbers — like an unusually high quantity — are flagged for a quick second look before they reach you.',
+    },
+    {
+      num: 6,
+      color: '#2563EB',
+      bg: '#EBF2FF',
+      icon: <BarChart3 size={13} />,
+      label: 'Delivering',
+      title: 'Live dashboards for management',
+      body: 'A private app, linked to the live sheet, shows city and product performance — open it anytime, from any device.',
+    },
+  ];
+
+  return (
+    <section className="w-full">
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: EASE }}
+      >
+        <span className="inline-block text-sm font-semibold uppercase tracking-wider text-[#1A8A4A] bg-[#E2F5EB] px-3.5 py-1.5 rounded-full mb-4">
+          How it works · Part 2 of 2
+        </span>
+        <h2 className={HEADING}>Then it's saved, checked, and ready to view.</h2>
+        <p className={SUBTEXT}>
+          From here, everything is automatic. The data lands in your sheet, gets a quick quality check, and shows up live in your management app — no one has to lift a finger.
+        </p>
+      </motion.div>
+
+      <div className="mt-6 max-w-3xl">
+        {steps.map((step, i) => (
+          <div key={step.num}>
+            <StepCard step={step} delay={0.1 + i * 0.12} />
+            {i < steps.length - 1 && <VertConn delay={0.18 + i * 0.12} />}
+          </div>
+        ))}
+
+        <motion.div
+          className="mt-4 rounded-2xl border border-[#1A8A4A]/20 bg-gradient-to-br from-[#E2F5EB] to-[#F5FCF8] px-4 py-3 flex items-center gap-3"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5, duration: 0.4, ease: EASE }}
+        >
+          <Clock size={28} className="text-[#1A8A4A] shrink-0" />
+          <div>
+            <p className="text-sm font-black text-[#1A8A4A]">24 × 7 — always on</p>
+            <p className="text-xs text-[#4A7060] leading-relaxed mt-0.5">
+              Every report captured across every city, ready the moment management needs it — no more waiting for the weekly email.
+            </p>
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+// ── Slide 4: Data extraction ──────────────────────────────────────────────────
 function ExtractionSlide({ reducedMotion }) {
   const msgLines = [
     { label: 'Activity Type',   value: 'MT',               color: 'neutral' },
@@ -454,9 +476,9 @@ function ExtractionSlide({ reducedMotion }) {
 
   const categories = [
     { label: 'Store details', bg: 'bg-[#EAF6F0]', text: 'text-[#1A8A4A]' },
-    { label: 'Products & MRPs', bg: 'bg-[#F5F0FF]', text: 'text-[#7C3AED]' },
-    { label: 'Volume metrics', bg: 'bg-[#EBF2FF]', text: 'text-[#2563EB]' },
-    { label: 'Revenue', bg: 'bg-[#FEF3C7]', text: 'text-[#B45309]' },
+    { label: 'Products & prices', bg: 'bg-[#F5F0FF]', text: 'text-[#7C3AED]' },
+    { label: 'Volume', bg: 'bg-[#EBF2FF]', text: 'text-[#2563EB]' },
+    { label: 'Sales', bg: 'bg-[#FEF3C7]', text: 'text-[#B45309]' },
   ];
 
   return (
@@ -467,15 +489,15 @@ function ExtractionSlide({ reducedMotion }) {
         transition={{ duration: 0.5, ease: EASE }}
       >
         <span className="inline-block text-sm font-semibold uppercase tracking-wider text-[#1A8A4A] bg-[#E2F5EB] px-3.5 py-1.5 rounded-full mb-5">
-          Data extraction
+          What gets captured
         </span>
-        <h2 className={HEADING}>Every field captured — products, MRPs, quantities, store details.</h2>
+        <h2 className={HEADING}>Every detail captured — products, prices, quantities, store.</h2>
         <p className={SUBTEXT}>
-          Querygen reads the raw WhatsApp message and pulls out every piece of structured data automatically. No template required from your field staff — it understands the content as written.
+          Querygen reads the raw WhatsApp message and pulls out every detail on its own. Your field team doesn't need a special format — Querygen understands the message as written.
         </p>
       </motion.div>
 
-      <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div className="pcols-2 mt-6 grid grid-cols-1 md:grid-cols-2 gap-5">
         {/* Left: WA message */}
         <motion.div
           className="rounded-[26px] border border-[#D6CEC2] bg-white/90 px-5 py-4 shadow-[0_14px_30px_rgba(44,38,30,0.07)]"
@@ -559,7 +581,7 @@ function ExtractionSlide({ reducedMotion }) {
           </div>
 
           <p className="mt-2 text-xs text-[#6A6058] leading-relaxed">
-            Every product line in the message becomes its own row — with name, MRP, and quantity captured separately. Zone, state, and city tabs are populated automatically.
+            Each product in the message becomes its own row, with name, price, and quantity kept separate. City and zone views fill in automatically.
           </p>
         </motion.div>
       </div>
@@ -567,8 +589,8 @@ function ExtractionSlide({ reducedMotion }) {
   );
 }
 
-// ── Slide 4: Edge cases ───────────────────────────────────────────────────────
-function EdgeCasesSlide({ reducedMotion }) {
+// ── Slide 5: Edge cases ───────────────────────────────────────────────────────
+function EdgeCasesSlide() {
   const cases = [
     {
       icon: <Sparkles size={15} />,
@@ -576,47 +598,47 @@ function EdgeCasesSlide({ reducedMotion }) {
       bg: '#F5F0FF',
       title: 'Typos in product names',
       problem: '"Pantene Shmapoo 200ml"',
-      solution: 'Matched to "Pantene Shampoo 200ml" using fuzzy recognition. The correct product name is stored — not the typo.',
+      solution: 'Querygen recognises the product and saves the correct name — not the typo.',
     },
     {
       icon: <AlertTriangle size={15} />,
       color: '#B45309',
       bg: '#FEF3C7',
-      title: 'Outlier quantities',
+      title: 'Odd quantities',
       problem: 'Qty sold: 9999 units',
-      solution: 'Flagged as a likely typo (e.g. "999" instead of "9"). Stored with an anomaly tag so management can verify before acting on it.',
+      solution: 'Flagged as a likely typo and marked for a quick check before anyone acts on it.',
     },
     {
       icon: <Filter size={15} />,
       color: '#2563EB',
       bg: '#EBF2FF',
       title: 'Format changes',
-      problem: 'Different separators, spacing, or abbreviations in the message',
-      solution: 'Querygen understands content, not just format. It adapts automatically when field staff change how they write their reports.',
+      problem: 'Different spacing, symbols, or short forms',
+      solution: 'Querygen reads the meaning, not a fixed layout — so it keeps working when staff change how they write.',
     },
     {
       icon: <Table2 size={15} />,
       color: '#1A8A4A',
       bg: '#E2F5EB',
-      title: 'Structure changes',
-      problem: 'Fields appear in a different order than usual',
-      solution: 'Field extraction is context-aware, not position-based. Even if the order changes, the right data lands in the right column.',
+      title: 'Order changes',
+      problem: 'Fields written in a different order',
+      solution: 'Each detail still lands in the right place, even when the order changes.',
     },
     {
       icon: <Copy size={15} />,
       color: '#4338CA',
       bg: '#EEF2FF',
       title: 'Duplicate messages',
-      problem: 'Same report accidentally sent twice to the group',
-      solution: 'Duplicate detection prevents the same data from being entered twice. Only the first valid instance is recorded.',
+      problem: 'Same report sent twice by mistake',
+      solution: 'Querygen spots the repeat and saves it only once.',
     },
     {
       icon: <Timer size={15} />,
       color: '#0E7490',
       bg: '#ECFEFF',
-      title: 'Delayed messages',
-      problem: 'Message sent hours late due to poor connectivity',
-      solution: 'The report is still captured and stored with the correct activity timestamp — not the time it was received.',
+      title: 'Late messages',
+      problem: 'Sent hours late due to poor signal',
+      solution: 'Still captured, and dated to when the activity happened — not when it arrived.',
     },
   ];
 
@@ -628,15 +650,15 @@ function EdgeCasesSlide({ reducedMotion }) {
         transition={{ duration: 0.5, ease: EASE }}
       >
         <span className="inline-block text-sm font-semibold uppercase tracking-wider text-[#7A6F5E] bg-[#EDE8E1] px-3.5 py-1.5 rounded-full mb-5">
-          Smart handling
+          Built for real life
         </span>
-        <h2 className={HEADING}>Built for the real world — not ideal conditions.</h2>
+        <h2 className={HEADING}>Built for the real world — not perfect conditions.</h2>
         <p className={SUBTEXT}>
-          Field reports are never perfect. Typos happen, connectivity drops, formats drift, and messages get sent twice. Querygen handles all of these automatically so your data stays clean without any manual correction.
+          Field reports are never tidy. Typos happen, signal drops, formats change, and messages get sent twice. Querygen handles all of it — so your data stays clean with no manual fixing.
         </p>
       </motion.div>
 
-      <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className="pcols-3 mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {cases.map((c, i) => (
           <motion.div
             key={c.title}
@@ -665,50 +687,50 @@ function EdgeCasesSlide({ reducedMotion }) {
   );
 }
 
-// ── Slide 5: Analytics for management ────────────────────────────────────────
-function AnalyticsSlide({ reducedMotion }) {
+// ── Slide 6: Analytics for management ────────────────────────────────────────
+function AnalyticsSlide() {
   const insights = [
     {
       icon: <BarChart3 size={14} />,
       color: '#2563EB',
       bg: '#EBF2FF',
-      title: 'City-wise performance',
-      body: 'Compare footfall, trials, and sales across all 20+ cities in real time. Spot which cities are leading and which need attention — without waiting for the weekly report.',
+      title: 'City performance',
+      body: 'Compare footfall, trials, and sales across all 20+ cities, live. See which cities lead and which need attention.',
     },
     {
       icon: <TrendingUp size={14} />,
       color: '#1A8A4A',
       bg: '#E2F5EB',
-      title: 'Product-level trends',
-      body: 'Track how individual products are selling across outlets. Identify top performers, slow movers, and MRP compliance at a granular level.',
+      title: 'Product trends',
+      body: 'See how each product is selling across outlets — top performers, slow movers, and pricing at a glance.',
     },
     {
       icon: <AlertTriangle size={14} />,
       color: '#B45309',
       bg: '#FEF3C7',
-      title: 'Anomaly alerts',
-      body: 'When an outlier value or data inconsistency is detected in any incoming report, it is flagged immediately — before it reaches management dashboards.',
+      title: 'Error alerts',
+      body: 'Unusual or inconsistent numbers are flagged the moment they come in — before they reach your dashboard.',
     },
     {
       icon: <Table2 size={14} />,
       color: '#1D6F42',
       bg: '#E2F5EB',
       title: 'MT, SAMT & GT reports',
-      body: 'All three trade channel reports update in real time as messages come in from the field. The same structure your team knows — now always current.',
+      body: 'All three reports stay current as messages arrive. The same format your team knows — always up to date.',
     },
     {
       icon: <Clock size={14} />,
       color: '#0E7490',
       bg: '#ECFEFF',
-      title: 'Historical comparisons',
-      body: 'Compare this week vs. last week, or this month vs. last month. Trend lines build automatically as data accumulates — no manual aggregation needed.',
+      title: 'Week-on-week trends',
+      body: 'Compare this week to last, or this month to last. Trends build on their own as the data comes in.',
     },
     {
       icon: <Zap size={14} />,
       color: '#7C3AED',
       bg: '#F5F0FF',
-      title: 'Custom reports on demand',
-      body: 'Need a specific view — by zone, by TA, by product category? The app is built to your reporting needs and can be extended as requirements evolve.',
+      title: 'Reports on demand',
+      body: 'Need a specific view — by zone, TA, or product? The app is built to your needs and grows with them.',
     },
   ];
 
@@ -722,13 +744,13 @@ function AnalyticsSlide({ reducedMotion }) {
         <span className="inline-block text-sm font-semibold uppercase tracking-wider text-[#2563EB] bg-[#EBF2FF] px-3.5 py-1.5 rounded-full mb-5">
           For management
         </span>
-        <h2 className={HEADING}>A live analytics platform — not a weekly email.</h2>
+        <h2 className={HEADING}>A live dashboard — not a weekly email.</h2>
         <p className={SUBTEXT}>
-          A private app built exclusively for your team delivers real-time visibility into field performance. It is linked directly to the live Google Sheet and accessible from any device at any time. Management never has to wait for data again.
+          A private app built just for your team gives real-time visibility into field performance. It's linked to the live sheet and opens on any device. Management never has to wait for data again.
         </p>
       </motion.div>
 
-      <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className="pcols-3 mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {insights.map((item, i) => (
           <motion.div
             key={item.title}
@@ -751,48 +773,65 @@ function AnalyticsSlide({ reducedMotion }) {
         ))}
       </div>
 
-      <motion.div
-        className="mt-4 rounded-2xl border border-[#2563EB]/20 bg-gradient-to-r from-[#EBF2FF] to-[#F5F8FF] px-5 py-3 flex items-center gap-4"
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.65, duration: 0.4, ease: EASE }}
-      >
-        <div className="shrink-0 text-center">
-          <p className="text-xl font-black text-[#2563EB]">24 × 7</p>
-          <p className="text-xs text-[#2563EB]/70 font-semibold uppercase tracking-wide">Always live</p>
-        </div>
-        <div className="w-px h-8 bg-[#2563EB]/20 shrink-0" />
-        <p className="text-xs text-[#3A4A6A] leading-relaxed">
-          The app is private and accessible only to authorised team members. Data flows directly from your WhatsApp group into the app — no exports, no manual uploads, no stale snapshots.
-        </p>
-      </motion.div>
+      <div className="pcols-2 mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+        {/* Private & live */}
+        <motion.div
+          className="rounded-2xl border border-[#2563EB]/20 bg-gradient-to-r from-[#EBF2FF] to-[#F5F8FF] px-5 py-3 flex items-center gap-3"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.6, duration: 0.4, ease: EASE }}
+        >
+          <Lock size={26} className="text-[#2563EB] shrink-0" />
+          <div>
+            <p className="text-sm font-bold text-[#2563EB]">Private &amp; always live</p>
+            <p className="text-xs text-[#3A4A6A] leading-relaxed mt-0.5">
+              The app opens only to people you authorise. Data flows straight from WhatsApp into the app — no exports, no uploads, no stale copies.
+            </p>
+          </div>
+        </motion.div>
+
+        {/* NDA */}
+        <motion.div
+          className="rounded-2xl border border-[#1A8A4A]/25 bg-gradient-to-r from-[#E2F5EB] to-[#F5FCF8] px-5 py-3 flex items-center gap-3"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.7, duration: 0.4, ease: EASE }}
+        >
+          <ShieldCheck size={26} className="text-[#1A8A4A] shrink-0" />
+          <div>
+            <p className="text-sm font-bold text-[#1A8A4A]">NDA signed</p>
+            <p className="text-xs text-[#4A7060] leading-relaxed mt-0.5">
+              We sign a Non-Disclosure Agreement before we begin. Your data, outlets, and sales figures are never shared with anyone else.
+            </p>
+          </div>
+        </motion.div>
+      </div>
     </section>
   );
 }
 
-// ── Slide 6: Value & Trust ────────────────────────────────────────────────────
-function ValueAndTrustSlide({ reducedMotion }) {
+// ── Slide 7: Value & Trust ────────────────────────────────────────────────────
+function ValueAndTrustSlide() {
   const before = [
-    '1 admin spending their entire day on manual data entry',
-    'Data arriving 5–7 days after the field activity',
-    'No way to catch errors before they reach management',
-    'No product-level or city-level visibility in real time',
-    'Weekly email as the only reporting mechanism',
+    'One admin typing all day, by hand',
+    'Data arriving 5–7 days after the activity',
+    'No way to catch errors before management sees them',
+    'No product or city view in real time',
+    'A weekly email as the only report',
   ];
 
   const after = [
-    'Zero manual entry — every report captured automatically',
-    'Data available the moment it is sent from the field',
-    'Anomaly detection flags errors before they reach dashboards',
-    'Product, city, zone, and TA-level breakdowns at any time',
-    'Live analytics app accessible 24×7 from any device',
+    'Zero manual typing — every report captured on its own',
+    'Data ready the moment it is sent from the field',
+    'Odd numbers flagged before they reach your dashboard',
+    'Product, city, zone, and TA views at any time',
+    'A live app, open 24×7 from any device',
   ];
 
-  const outcomes = [
-    { icon: <Zap size={14} />,         color: '#1A8A4A', label: 'Admin time saved',       val: '100%' },
-    { icon: <Clock size={14} />,        color: '#2563EB', label: 'Data lag eliminated',    val: '5–7 days → 0' },
-    { icon: <TrendingUp size={14} />,   color: '#7C3AED', label: 'Decisions on live data', val: 'Always' },
-    { icon: <AlertTriangle size={14} />, color: '#B45309', label: 'Data quality checks',   val: 'Automatic' },
+  const ndaPoints = [
+    'Your field reports, outlet lists, and sales figures are never shared with any other company or client.',
+    'Your data is used only to run your reports and dashboards — nothing else.',
+    'The agreement is in writing and signed by Querygen before we connect to your WhatsApp.',
   ];
 
   return (
@@ -805,13 +844,13 @@ function ValueAndTrustSlide({ reducedMotion }) {
         <span className="inline-block text-sm font-semibold uppercase tracking-wider text-[#1A8A4A] bg-[#E2F5EB] px-3.5 py-1.5 rounded-full mb-5">
           The business case
         </span>
-        <h2 className={HEADING}>Turning your field data into a strategic asset.</h2>
+        <h2 className={HEADING}>Turning your field data into a real asset.</h2>
         <p className={SUBTEXT}>
-          The data your field team sends every day is valuable. Today it is trapped in chat messages and processed days later. Querygen makes it available immediately — structured, clean, and ready for decisions.
+          The data your team sends every day is valuable. Today it sits in chat messages and reaches you days later. Querygen makes it available right away — clean, organised, and ready for decisions.
         </p>
       </motion.div>
 
-      <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="pcols-2 mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Before */}
         <motion.div
           className="rounded-[22px] border border-[#EDD9D9] bg-[#FFF5F5] px-5 py-4"
@@ -849,38 +888,32 @@ function ValueAndTrustSlide({ reducedMotion }) {
         </motion.div>
       </div>
 
-      {/* Outcomes row */}
+      {/* NDA — explained in plain terms */}
       <motion.div
-        className="mt-4 flex flex-wrap gap-2.5"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.5, duration: 0.4 }}
-      >
-        {outcomes.map((o) => (
-          <div
-            key={o.label}
-            className="rounded-xl border border-[#D9D3CC] bg-white px-4 py-2 flex items-center gap-2"
-          >
-            <span style={{ color: o.color }}>{o.icon}</span>
-            <span className="text-xs font-bold text-[#1A1A1A]">{o.val}</span>
-            <span className="text-xs text-[#7A7068]">{o.label}</span>
-          </div>
-        ))}
-      </motion.div>
-
-      {/* NDA */}
-      <motion.div
-        className="mt-4 rounded-2xl border border-[#1A8A4A]/25 bg-gradient-to-r from-[#E2F5EB] to-[#F5FCF8] px-5 py-3 flex items-center gap-4"
+        className="mt-4 rounded-[22px] border border-[#1A8A4A]/25 bg-gradient-to-br from-[#E2F5EB] to-[#F5FCF8] px-5 py-4"
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.65, duration: 0.4, ease: EASE }}
+        transition={{ delay: 0.5, duration: 0.4, ease: EASE }}
       >
-        <ShieldCheck size={28} className="text-[#1A8A4A] shrink-0" />
-        <div>
-          <p className="text-sm font-bold text-[#1A8A4A]">NDA signed with client</p>
-          <p className="text-xs text-[#4A7060] leading-relaxed mt-0.5">
-            Querygen signs a Non-Disclosure Agreement before any integration begins. Your field data, your outlet information, and your sales figures are never shared with any third party — ever.
-          </p>
+        <div className="flex items-start gap-3">
+          <ShieldCheck size={30} className="text-[#1A8A4A] shrink-0 mt-0.5" />
+          <div className="flex-1">
+            <p className="text-sm font-bold text-[#1A8A4A]">Your data stays yours — protected by an NDA</p>
+            <p className="text-xs text-[#4A7060] leading-relaxed mt-1">
+              Before any work begins, we sign a Non-Disclosure Agreement — a written, legal promise to keep your information private. In plain terms:
+            </p>
+            <ul className="pcols-3 mt-2 grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {ndaPoints.map((p) => (
+                <li
+                  key={p}
+                  className="flex items-start gap-1.5 text-xs text-[#2A4A38] bg-white/70 border border-[#B9DEC9] rounded-xl px-3 py-2"
+                >
+                  <CheckCircle2 size={12} className="mt-0.5 text-[#1A8A4A] shrink-0" />
+                  <span className="leading-relaxed">{p}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </motion.div>
     </section>
@@ -889,22 +922,80 @@ function ValueAndTrustSlide({ reducedMotion }) {
 
 // ── Main deck ────────────────────────────────────────────────────────────────
 const SLIDES = [
-  { id: 'overview',   title: 'Overview',                         Component: OverviewSlide       },
-  { id: 'today',      title: 'Today\'s process',                 Component: TodayFlowSlide      },
-  { id: 'how',        title: 'How Querygen works',               Component: QuerygenFlowSlide   },
-  { id: 'extraction', title: 'Data extraction',                  Component: ExtractionSlide     },
-  { id: 'edge-cases', title: 'Smart handling',                   Component: EdgeCasesSlide      },
-  { id: 'analytics',  title: 'Analytics for management',         Component: AnalyticsSlide      },
-  { id: 'value',      title: 'Business case & commitment',       Component: ValueAndTrustSlide  },
+  { id: 'overview',   title: 'Overview',                  Component: OverviewSlide         },
+  { id: 'today',      title: "Today's process",           Component: TodayFlowSlide        },
+  { id: 'how-1',      title: 'How it works · Capture',     Component: QuerygenCaptureSlide  },
+  { id: 'how-2',      title: 'How it works · Deliver',     Component: QuerygenDeliverSlide  },
+  { id: 'extraction', title: 'What gets captured',         Component: ExtractionSlide       },
+  { id: 'edge-cases', title: 'Built for real life',        Component: EdgeCasesSlide        },
+  { id: 'analytics',  title: 'Analytics & security',       Component: AnalyticsSlide        },
+  { id: 'value',      title: 'Business case & NDA',        Component: ValueAndTrustSlide    },
 ];
 
 export default function CFPLDeck() {
   const [index, setIndex]       = useState(0);
   const [showIndex, setShowIndex] = useState(false);
+  const [pdfBusy, setPdfBusy]   = useState(false);
   const reducedMotion            = useReducedMotion();
+  const printRef                 = useRef(null);
   const isFirst = index === 0;
   const isLast  = index === SLIDES.length - 1;
   const { Component } = SLIDES[index];
+
+  // One-click PDF: reveal all slides behind a loading overlay (so the user
+  // doesn't see them), capture each to canvas, assemble into a multi-page
+  // A4-landscape PDF, and download it.
+  const handleDownloadPdf = async () => {
+    if (pdfBusy) return;
+    setPdfBusy(true);          // shows the loading overlay immediately
+    const root = printRef.current;
+    if (!root) { setPdfBusy(false); return; }
+    try {
+      const [{ default: html2canvas }, jspdfMod] = await Promise.all([
+        import('html2canvas-pro'),
+        import('jspdf'),
+      ]);
+      // Handle different export shapes across jsPDF versions
+      const JsPDF = jspdfMod.jsPDF ?? jspdfMod.default?.jsPDF ?? jspdfMod.default;
+      if (typeof JsPDF !== 'function') throw new Error('jsPDF constructor not found in module');
+
+      root.classList.add('pdf-capturing');
+      // Two rAF frames so the browser applies the class and lays out slides
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      if (document.fonts?.ready) await document.fonts.ready;
+
+      const slides = Array.from(root.querySelectorAll('.print-slide'));
+      if (!slides.length) throw new Error('No slides found in print container');
+
+      const pdf = new JsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+
+      for (let i = 0; i < slides.length; i++) {
+        const canvas = await html2canvas(slides[i], {
+          scale: 2,
+          backgroundColor: '#F7F5F2',
+          useCORS: true,
+          allowTaint: true,
+          logging: false,
+        });
+        const imgH = (canvas.height / canvas.width) * pageW;
+        const y = Math.max(0, (pageH - imgH) / 2);
+        if (i > 0) pdf.addPage();
+        pdf.setFillColor(247, 245, 242);
+        pdf.rect(0, 0, pageW, pageH, 'F');
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, y, pageW, imgH);
+      }
+      pdf.save('querygen-whatsapp-to-excel.pdf');
+    } catch (err) {
+      console.error('PDF export failed:', err);
+      // eslint-disable-next-line no-alert
+      alert(`PDF export failed: ${err.message}\n\nYou can use Cmd+P / Ctrl+P and choose "Save as PDF" instead.`);
+    } finally {
+      root.classList.remove('pdf-capturing');
+      setPdfBusy(false);
+    }
+  };
 
   useEffect(() => {
     const onKey = (e) => {
@@ -956,52 +1047,81 @@ export default function CFPLDeck() {
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Amaranth:wght@700&display=swap');
 
-        /* ── Print / Save-as-PDF styles ── */
-        @media print {
-          @page { size: A4 landscape; margin: 10mm 12mm; }
+        /* The all-slides view is hidden on screen; it is shown when printing
+           and revealed off-screen while building the downloadable PDF. */
+        .deck-print { display: none; }
 
-          /* Hide the interactive deck */
-          .deck-interactive { display: none !important; }
+        /* ── Slide layout shared by Print and the one-click PDF download ──
+           Each slide is pinned to exactly one page: the fixed height +
+           overflow:hidden guarantees one slide per page (no spilling), while
+           the compaction below ensures the content fits inside that height. */
+        .deck-print .print-slide {
+          page-break-after: always;
+          break-after: page;
+          break-inside: avoid;
+          page-break-inside: avoid;
+          height: 190mm;
+          overflow: hidden;
+          width: 100%;
+          background: #F7F5F2;
+          box-sizing: border-box;
+          padding: 6mm 8mm;
+        }
+        .deck-print .print-slide:last-child { page-break-after: avoid; break-after: avoid; }
 
-          /* Show all-slides print view */
-          .deck-print { display: block !important; }
+        /* Keep multi-column layouts side by side. Tailwind responsive
+           breakpoints are unreliable in print / off-screen capture, so force
+           the intended columns explicitly — this is what was collapsing slides
+           into a tall single column and pushing content off the page. */
+        .deck-print .pcols-2 { display: grid !important; grid-template-columns: 1fr 1fr !important; }
+        .deck-print .pcols-3 { display: grid !important; grid-template-columns: 1fr 1fr 1fr !important; }
+        .deck-print .prow { display: flex !important; flex-direction: row !important; }
 
-          /* Each slide is its own page */
-          .print-slide {
-            page-break-after: always;
-            break-after: page;
-            width: 100%;
-            min-height: 185mm;
-            max-height: 185mm;
-            overflow: hidden;
-            background: #F7F5F2;
-            box-sizing: border-box;
-            padding: 8mm 10mm;
-          }
-          .print-slide:last-child {
-            page-break-after: avoid;
-            break-after: avoid;
-          }
+        /* Typography + spacing tuned to fit one page at a readable size */
+        .deck-print h2 { font-size: 24px !important; line-height: 1.15 !important; }
+        .deck-print .deck-sub { font-size: 13px !important; line-height: 1.4 !important; margin-top: 6px !important; }
+        .deck-print .text-sm { font-size: 13px !important; line-height: 1.3 !important; }
+        .deck-print .text-base { font-size: 13px !important; }
+        .deck-print .text-lg { font-size: 14px !important; }
+        .deck-print .text-xs { font-size: 12px !important; line-height: 1.35 !important; }
+        .deck-print .mt-7, .deck-print .mt-6 { margin-top: 16px !important; }
+        .deck-print .mt-5, .deck-print .mt-4 { margin-top: 12px !important; }
+        .deck-print .mt-3 { margin-top: 8px !important; }
+        .deck-print .gap-5 { gap: 12px !important; }
+        .deck-print .gap-4 { gap: 11px !important; }
+        .deck-print .gap-3 { gap: 9px !important; }
+        .deck-print .py-4 { padding-top: 11px !important; padding-bottom: 11px !important; }
+        .deck-print .py-3 { padding-top: 9px !important; padding-bottom: 9px !important; }
+        .deck-print .space-y-2 > * + * { margin-top: 6px !important; }
+        .deck-print .mb-3 { margin-bottom: 7px !important; }
 
-          /* Force colours to print */
-          * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-
-          /* Kill animations */
-          *, *::before, *::after {
-            animation: none !important;
-            transition: none !important;
-          }
-
-          /* Slide number tag in top-right of each print slide */
-          .print-slide-num {
-            display: block !important;
-          }
+        /* Off-screen reveal used only while generating the downloadable PDF */
+        .deck-print.pdf-capturing {
+          display: block;
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 1123px;
+          z-index: 10;
         }
 
-        /* On screen: hide the print view */
-        .deck-print { display: none; }
-        .print-slide-num { display: none; }
+        /* ── Print / Save-as-PDF ── */
+        @media print {
+          @page { size: A4 landscape; margin: 7mm 9mm; }
+          .deck-interactive { display: none !important; }
+          .deck-print { display: block !important; }
+          * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+          *, *::before, *::after { animation: none !important; transition: none !important; }
+        }
       `}</style>
+
+      {/* Loading overlay — sits above deck-print while slides are being captured */}
+      {pdfBusy && (
+        <div className="fixed inset-0 z-50 bg-[#F7F5F2]/95 flex flex-col items-center justify-center gap-3">
+          <div className="w-6 h-6 rounded-full border-2 border-[#1A8A4A] border-t-transparent animate-spin" />
+          <p className="text-sm text-[#4A4540]">Generating PDF — this takes a few seconds…</p>
+        </div>
+      )}
 
       {/* ── Interactive deck (hidden when printing) ── */}
       <div className="deck-interactive">
@@ -1019,10 +1139,11 @@ export default function CFPLDeck() {
         {/* Top-right buttons */}
         <div className="fixed top-5 right-5 sm:top-7 sm:right-7 z-30 flex gap-2">
           <button
-            onClick={() => window.print()}
-            className="text-sm px-3 py-1.5 rounded-lg border border-[#D7D0C8] bg-white/80 text-[#2C2C2C] hover:bg-[#F1EEE9] transition-colors"
+            onClick={handleDownloadPdf}
+            disabled={pdfBusy}
+            className="text-sm px-3 py-1.5 rounded-lg border border-[#D7D0C8] bg-white/80 text-[#2C2C2C] hover:bg-[#F1EEE9] disabled:opacity-50 disabled:cursor-wait transition-colors"
           >
-            Save as PDF
+            {pdfBusy ? 'Preparing…' : 'Download PDF'}
           </button>
           <button
             onClick={() => setShowIndex(true)}
@@ -1106,8 +1227,8 @@ export default function CFPLDeck() {
         )}
       </div>
 
-      {/* ── Print-all view (hidden on screen, one slide per page when printing) ── */}
-      <div className="deck-print">
+      {/* ── Print-all view (hidden on screen; used for print + PDF download) ── */}
+      <div className="deck-print" ref={printRef}>
         {SLIDES.map((s, i) => (
           <div key={s.id} className="print-slide">
             {/* Slide number + title header */}
