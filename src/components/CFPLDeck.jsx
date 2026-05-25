@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -935,10 +935,50 @@ const SLIDES = [
 export default function CFPLDeck() {
   const [index, setIndex]       = useState(0);
   const [showIndex, setShowIndex] = useState(false);
+  const [pdfBusy, setPdfBusy]   = useState(false);
   const reducedMotion            = useReducedMotion();
+  const printRef                 = useRef(null);
   const isFirst = index === 0;
   const isLast  = index === SLIDES.length - 1;
   const { Component } = SLIDES[index];
+
+  // One-click PDF: render each print slide to an image and assemble an
+  // A4-landscape PDF, one slide per page. Falls back to the print dialog.
+  const handleDownloadPdf = async () => {
+    if (pdfBusy) return;
+    setPdfBusy(true);
+    const root = printRef.current;
+    try {
+      const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
+        import('html2canvas'),
+        import('jspdf'),
+      ]);
+      root.classList.add('pdf-capturing');
+      if (document.fonts?.ready) await document.fonts.ready;
+
+      const slides = Array.from(root.querySelectorAll('.print-slide'));
+      const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+
+      for (let i = 0; i < slides.length; i++) {
+        const canvas = await html2canvas(slides[i], { scale: 2, backgroundColor: '#F7F5F2' });
+        const imgH = (canvas.height / canvas.width) * pageW;
+        const y = Math.max(0, (pageH - imgH) / 2);
+        if (i > 0) pdf.addPage();
+        pdf.setFillColor(247, 245, 242);
+        pdf.rect(0, 0, pageW, pageH, 'F');
+        pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, y, pageW, imgH);
+      }
+      pdf.save('querygen-whatsapp-to-excel.pdf');
+    } catch (err) {
+      console.error('PDF export failed, falling back to print', err);
+      window.print();
+    } finally {
+      if (root) root.classList.remove('pdf-capturing');
+      setPdfBusy(false);
+    }
+  };
 
   useEffect(() => {
     const onKey = (e) => {
@@ -990,81 +1030,72 @@ export default function CFPLDeck() {
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Amaranth:wght@700&display=swap');
 
-        /* ── Print / Save-as-PDF styles ── */
-        @media print {
-          @page { size: A4 landscape; margin: 7mm 9mm; }
+        /* The all-slides view is hidden on screen; it is shown when printing
+           and revealed off-screen while building the downloadable PDF. */
+        .deck-print { display: none; }
 
-          /* Hide the interactive deck */
-          .deck-interactive { display: none !important; }
+        /* ── Slide layout shared by Print and the one-click PDF download ──
+           Each slide is pinned to exactly one page: the fixed height +
+           overflow:hidden guarantees one slide per page (no spilling), while
+           the compaction below ensures the content fits inside that height. */
+        .deck-print .print-slide {
+          page-break-after: always;
+          break-after: page;
+          break-inside: avoid;
+          page-break-inside: avoid;
+          height: 190mm;
+          overflow: hidden;
+          width: 100%;
+          background: #F7F5F2;
+          box-sizing: border-box;
+          padding: 6mm 8mm;
+        }
+        .deck-print .print-slide:last-child { page-break-after: avoid; break-after: avoid; }
 
-          /* Show all-slides print view */
-          .deck-print { display: block !important; }
+        /* Keep multi-column layouts side by side. Tailwind responsive
+           breakpoints are unreliable in print / off-screen capture, so force
+           the intended columns explicitly — this is what was collapsing slides
+           into a tall single column and pushing content off the page. */
+        .deck-print .pcols-2 { display: grid !important; grid-template-columns: 1fr 1fr !important; }
+        .deck-print .pcols-3 { display: grid !important; grid-template-columns: 1fr 1fr 1fr !important; }
+        .deck-print .prow { display: flex !important; flex-direction: row !important; }
 
-          /* Each slide is pinned to exactly one page. The fixed height +
-             overflow:hidden guarantees one slide per page (no spilling onto a
-             second page), while the compaction below ensures the content fits
-             inside that height so nothing is cut off. */
-          .print-slide {
-            page-break-after: always;
-            break-after: page;
-            break-inside: avoid;
-            page-break-inside: avoid;
-            height: 190mm;
-            overflow: hidden;
-            width: 100%;
-            background: #F7F5F2;
-            box-sizing: border-box;
-            padding: 6mm 8mm;
-          }
-          .print-slide:last-child {
-            page-break-after: avoid;
-            break-after: avoid;
-          }
+        /* Typography + spacing tuned to fit one page at a readable size */
+        .deck-print h2 { font-size: 24px !important; line-height: 1.15 !important; }
+        .deck-print .deck-sub { font-size: 13px !important; line-height: 1.4 !important; margin-top: 6px !important; }
+        .deck-print .text-sm { font-size: 13px !important; line-height: 1.3 !important; }
+        .deck-print .text-base { font-size: 13px !important; }
+        .deck-print .text-lg { font-size: 14px !important; }
+        .deck-print .text-xs { font-size: 12px !important; line-height: 1.35 !important; }
+        .deck-print .mt-7, .deck-print .mt-6 { margin-top: 16px !important; }
+        .deck-print .mt-5, .deck-print .mt-4 { margin-top: 12px !important; }
+        .deck-print .mt-3 { margin-top: 8px !important; }
+        .deck-print .gap-5 { gap: 12px !important; }
+        .deck-print .gap-4 { gap: 11px !important; }
+        .deck-print .gap-3 { gap: 9px !important; }
+        .deck-print .py-4 { padding-top: 11px !important; padding-bottom: 11px !important; }
+        .deck-print .py-3 { padding-top: 9px !important; padding-bottom: 9px !important; }
+        .deck-print .space-y-2 > * + * { margin-top: 6px !important; }
+        .deck-print .mb-3 { margin-bottom: 7px !important; }
 
-          /* Keep multi-column layouts side by side in print. Tailwind's
-             responsive breakpoints are unreliable when printing, so force the
-             intended columns explicitly — this is what was collapsing slides
-             into a tall single column and pushing content off the page. */
-          .print-slide .pcols-2 { display: grid !important; grid-template-columns: 1fr 1fr !important; }
-          .print-slide .pcols-3 { display: grid !important; grid-template-columns: 1fr 1fr 1fr !important; }
-          .print-slide .prow { display: flex !important; flex-direction: row !important; }
-
-          /* Typography + spacing tuned to fit one page at a readable size */
-          .print-slide h2 { font-size: 24px !important; line-height: 1.15 !important; }
-          .print-slide .deck-sub { font-size: 13px !important; line-height: 1.4 !important; margin-top: 6px !important; }
-          .print-slide .text-sm { font-size: 13px !important; line-height: 1.3 !important; }
-          .print-slide .text-base { font-size: 13px !important; }
-          .print-slide .text-lg { font-size: 14px !important; }
-          .print-slide .text-xs { font-size: 12px !important; line-height: 1.35 !important; }
-          .print-slide .mt-7, .print-slide .mt-6 { margin-top: 16px !important; }
-          .print-slide .mt-5, .print-slide .mt-4 { margin-top: 12px !important; }
-          .print-slide .mt-3 { margin-top: 8px !important; }
-          .print-slide .gap-5 { gap: 12px !important; }
-          .print-slide .gap-4 { gap: 11px !important; }
-          .print-slide .gap-3 { gap: 9px !important; }
-          .print-slide .py-4 { padding-top: 11px !important; padding-bottom: 11px !important; }
-          .print-slide .py-3 { padding-top: 9px !important; padding-bottom: 9px !important; }
-          .print-slide .space-y-2 > * + * { margin-top: 6px !important; }
-          .print-slide .mb-3 { margin-bottom: 7px !important; }
-
-          /* Force colours to print */
-          * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-
-          /* Kill animations */
-          *, *::before, *::after {
-            animation: none !important;
-            transition: none !important;
-          }
-
-          /* Slide number tag in top-right of each print slide */
-          .print-slide-num {
-            display: block !important;
-          }
+        /* Off-screen reveal used only while generating the downloadable PDF */
+        .deck-print.pdf-capturing {
+          display: block;
+          position: fixed;
+          left: -10000px;
+          top: 0;
+          width: 1123px;
+          z-index: -1;
         }
 
-        /* On screen: hide the print view */
-        .deck-print { display: none; }
-        .print-slide-num { display: none; }
+        /* ── Print / Save-as-PDF ── */
+        @media print {
+          @page { size: A4 landscape; margin: 7mm 9mm; }
+          .deck-interactive { display: none !important; }
+          .deck-print { display: block !important; }
+          * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+          *, *::before, *::after { animation: none !important; transition: none !important; }
+        }
       `}</style>
 
       {/* ── Interactive deck (hidden when printing) ── */}
@@ -1083,10 +1114,11 @@ export default function CFPLDeck() {
         {/* Top-right buttons */}
         <div className="fixed top-5 right-5 sm:top-7 sm:right-7 z-30 flex gap-2">
           <button
-            onClick={() => window.print()}
-            className="text-sm px-3 py-1.5 rounded-lg border border-[#D7D0C8] bg-white/80 text-[#2C2C2C] hover:bg-[#F1EEE9] transition-colors"
+            onClick={handleDownloadPdf}
+            disabled={pdfBusy}
+            className="text-sm px-3 py-1.5 rounded-lg border border-[#D7D0C8] bg-white/80 text-[#2C2C2C] hover:bg-[#F1EEE9] disabled:opacity-50 disabled:cursor-wait transition-colors"
           >
-            Save as PDF
+            {pdfBusy ? 'Preparing…' : 'Download PDF'}
           </button>
           <button
             onClick={() => setShowIndex(true)}
@@ -1170,8 +1202,8 @@ export default function CFPLDeck() {
         )}
       </div>
 
-      {/* ── Print-all view (hidden on screen, one slide per page when printing) ── */}
-      <div className="deck-print">
+      {/* ── Print-all view (hidden on screen; used for print + PDF download) ── */}
+      <div className="deck-print" ref={printRef}>
         {SLIDES.map((s, i) => (
           <div key={s.id} className="print-slide">
             {/* Slide number + title header */}
