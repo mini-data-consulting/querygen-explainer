@@ -952,7 +952,7 @@ export default function CFPLDeck() {
     if (!root) { setPdfBusy(false); return; }
     try {
       const [{ default: html2canvas }, jspdfMod] = await Promise.all([
-        import('html2canvas'),
+        import('html2canvas-pro'),
         import('jspdf'),
       ]);
       // Handle different export shapes across jsPDF versions
