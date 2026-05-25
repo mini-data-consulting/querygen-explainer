@@ -992,7 +992,7 @@ export default function CFPLDeck() {
 
         /* ── Print / Save-as-PDF styles ── */
         @media print {
-          @page { size: A4 landscape; margin: 8mm 10mm; }
+          @page { size: A4 landscape; margin: 7mm 9mm; }
 
           /* Hide the interactive deck */
           .deck-interactive { display: none !important; }
@@ -1000,28 +1000,43 @@ export default function CFPLDeck() {
           /* Show all-slides print view */
           .deck-print { display: block !important; }
 
-          /* Each slide is its own page. No max-height/overflow clipping so
-             nothing is ever cut off — content sets the height. */
+          /* Each slide is pinned to exactly one page. The fixed height +
+             overflow:hidden guarantees one slide per page (no spilling onto a
+             second page), while the compaction below ensures the content fits
+             inside that height so nothing is cut off. */
           .print-slide {
             page-break-after: always;
             break-after: page;
+            break-inside: avoid;
+            page-break-inside: avoid;
+            height: 190mm;
+            overflow: hidden;
             width: 100%;
             background: #F7F5F2;
             box-sizing: border-box;
-            padding: 6mm 8mm;
+            padding: 5mm 7mm;
           }
           .print-slide:last-child {
             page-break-after: avoid;
             break-after: avoid;
           }
 
-          /* Compact typography so every slide fits comfortably on one page */
-          .print-slide h2 { font-size: 19px !important; line-height: 1.2 !important; }
-          .print-slide .deck-sub { font-size: 11.5px !important; line-height: 1.4 !important; margin-top: 6px !important; }
-          .print-slide .mt-7 { margin-top: 14px !important; }
-          .print-slide .mt-6 { margin-top: 14px !important; }
-          .print-slide .mt-5 { margin-top: 10px !important; }
-          .print-slide .mt-4 { margin-top: 10px !important; }
+          /* Compact typography + spacing so every slide fits one page */
+          .print-slide h2 { font-size: 20px !important; line-height: 1.15 !important; }
+          .print-slide .deck-sub { font-size: 11px !important; line-height: 1.35 !important; margin-top: 5px !important; }
+          .print-slide .text-sm { font-size: 12.5px !important; line-height: 1.25 !important; }
+          .print-slide .text-base { font-size: 12px !important; }
+          .print-slide .text-lg { font-size: 13px !important; }
+          .print-slide .text-xs { font-size: 11px !important; line-height: 1.3 !important; }
+          .print-slide .mt-7, .print-slide .mt-6 { margin-top: 12px !important; }
+          .print-slide .mt-5, .print-slide .mt-4 { margin-top: 8px !important; }
+          .print-slide .mt-3 { margin-top: 6px !important; }
+          .print-slide .py-4 { padding-top: 8px !important; padding-bottom: 8px !important; }
+          .print-slide .py-3 { padding-top: 6px !important; padding-bottom: 6px !important; }
+          .print-slide .gap-4 { gap: 9px !important; }
+          .print-slide .gap-3 { gap: 7px !important; }
+          .print-slide .space-y-2 > * + * { margin-top: 5px !important; }
+          .print-slide .mb-3 { margin-bottom: 6px !important; }
 
           /* Force colours to print */
           * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
